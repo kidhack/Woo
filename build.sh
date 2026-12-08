@@ -13,7 +13,7 @@ set -e
 cd "$(dirname "$0")"
 
 # Sparkle's public key for update signatures (the private key is in the maintainer's Keychain)
-SPARKLE_PUBLIC_KEY=""
+SPARKLE_PUBLIC_KEY="l3cQkpQWjY3cE72OmkpDSI7IfBVequijo6u519mS4ro="
 FEED_URL="https://github.com/kidhack/Woo/releases/latest/download/appcast.xml"
 
 VERSION="${WOO_VERSION:-$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null | sed 's/^v//')}"
