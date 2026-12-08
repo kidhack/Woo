@@ -105,8 +105,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if let e = engine.claude.error, !store.config.claude.removed { info("Claude: \(e)") }
     if let e = engine.meeting.error { info("Calendar: \(e.prefix(60))") }
     menu.addItem(.separator())
-    if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)) }
-    else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)) }
+    if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)); menu.addItem(.separator()) }
+    else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)); menu.addItem(.separator()) }
+    action("Settings…", #selector(openSettings), key: ",")
     if engine.paused { action("Resume", #selector(resume)) }
     else {
       let pause = NSMenuItem(title: "Pause", action: nil, keyEquivalent: "")
@@ -117,8 +118,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       pause.submenu = sub
       menu.addItem(pause)
     }
-    menu.addItem(.separator())
-    action("Settings…", #selector(openSettings), key: ",")
     action("Quit Woo", #selector(quit), key: "q")
   }
 

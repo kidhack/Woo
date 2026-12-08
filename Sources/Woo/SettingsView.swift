@@ -771,7 +771,7 @@ enum SettingsSnapshot {
     let all = [mic] + onBar
     let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
     enum Line { case row(MenuRow), separator, plain(String) }
-    let lines: [Line] = all.map { .row($0) } + [.separator, .plain("Pause"), .separator, .plain("Settings…"), .plain("Quit Woo")]
+    let lines: [Line] = all.map { .row($0) } + [.separator, .plain("Settings…"), .plain("Pause"), .plain("Quit Woo")]
     let scale = 3.0, width = 260.0, rowH = 22.0, sepH = 11.0
     let height = lines.reduce(10.0) { h, l in if case .separator = l { return h + sepH }; return h + rowH }
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale), bitsPerSample: 8,

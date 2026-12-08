@@ -130,6 +130,7 @@ the calendar address again.
   when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
   read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
+- **Settings…**
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume
 - **Quit Woo**: the keyboard's own saved light bar comes back
 
