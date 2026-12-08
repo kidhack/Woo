@@ -65,8 +65,8 @@ Open an issue with:
 - the output of `/Applications/Woo.app/Contents/MacOS/Woo --status`
 - the relevant lines from `~/Library/Logs/Woo.log`
 
-Before pasting a log, look it over: it can include your Claude session titles and app names.
-Remove anything you'd rather not share. Never paste your calendar address.
+Woo's log never includes Claude session titles, meeting titles or your calendar address, but it
+does name the apps you've added. Look it over before pasting.
 
 ## Be kind
 
