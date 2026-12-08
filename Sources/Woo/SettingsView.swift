@@ -762,15 +762,15 @@ enum SettingsSnapshot {
 
   /// The top of the menu with sample rows, drawn like a dark menu, at 3x (menu.png).
   static func menuPreview(_ dir: String) {
-    let mic = MenuRow(id: nil, name: "Microphone", badges: [MenuBadge(color: RGB(255, 200, 0), count: nil)])
+    let mic = MenuRow(id: nil, name: "Microphone", dots: [RGB(255, 200, 0)])
     let onBar = [
-      MenuRow(id: "claude", name: "Claude", badges: [MenuBadge(color: RGB(255, 106, 0), count: 2), MenuBadge(color: RGB(0, 200, 255), count: 1)]),
-      MenuRow(id: "a", name: "Linear", badges: [MenuBadge(color: RGB(94, 106, 210), count: nil)]),
-      MenuRow(id: "b", name: "Slack", badges: [MenuBadge(color: RGB(224, 30, 90), count: 5)]),
+      MenuRow(id: "claude", name: "Claude", dots: [RGB(255, 106, 0), RGB(0, 200, 255)]),
+      MenuRow(id: "a", name: "Linear", dots: [RGB(94, 106, 210)]),
+      MenuRow(id: "b", name: "Slack", dots: [RGB(224, 30, 90)]),
     ]
-    let waiting = [MenuRow(id: "c", name: "Mail", badges: [MenuBadge(color: RGB(30, 140, 255), count: 12)])]
+    let waiting = [MenuRow(id: "c", name: "Mail", dots: [RGB(30, 140, 255)])]
     let all = [mic] + onBar + waiting
-    let w = all.map { MenuBadgeImage.width($0.badges) }.max() ?? 0
+    let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
     enum Line { case row(MenuRow, Bool), header(String), separator, plain(String) }
     let lines: [Line] = [.row(mic, false)] + onBar.map { .row($0, false) } + [.header("Not on the bar right now"), .row(waiting[0], true),
                          .separator, .plain("Refresh Calendar"), .plain("Pause"), .plain("Show Test Pattern")]
@@ -789,7 +789,7 @@ enum SettingsSnapshot {
       switch l {
       case .row(let r, let dim):
         y -= rowH
-        MenuBadgeImage.image(r.badges, minWidth: w, dim: dim).draw(at: NSPoint(x: 14, y: y + (rowH - MenuBadgeImage.height) / 2), from: .zero, operation: .sourceOver, fraction: 1)
+        MenuDots.image(r.dots, minWidth: w, dim: dim).draw(at: NSPoint(x: 14, y: y + (rowH - MenuDots.height) / 2), from: .zero, operation: .sourceOver, fraction: 1)
         (r.name as NSString).draw(at: NSPoint(x: 14 + w + 6, y: y + 3), withAttributes: text)
       case .header(let t):
         y -= rowH; (t as NSString).draw(at: NSPoint(x: 14, y: y + 4), withAttributes: header)

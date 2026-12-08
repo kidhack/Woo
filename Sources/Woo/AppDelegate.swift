@@ -124,18 +124,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     action("Quit Woo", #selector(quit), key: "q")
   }
 
-  /// What's on the bar right now, as colored count dots: statuses, then notifications left to right,
+  /// What's on the bar right now, as small colored dots: statuses, then notifications left to right,
   /// then the ones waiting for room.
   private func addNotificationRows(to menu: NSMenu, now: Date) {
     let rows = engine.menuRows(now: now)
     if rows.isEmpty { let i = NSMenuItem(title: "Nothing waiting", action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i); return }
     let all = rows.statuses + rows.onBar + rows.waiting
-    let w = all.map { MenuBadgeImage.width($0.badges) }.max() ?? 0
+    let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
     func add(_ r: MenuRow, dim: Bool = false) {
       let i = NSMenuItem(title: r.name, action: #selector(openRow(_:)), keyEquivalent: "")
       i.target = self
       i.representedObject = r.id
-      i.image = MenuBadgeImage.image(r.badges, minWidth: w, dim: dim)
+      i.image = MenuDots.image(r.dots, minWidth: w, dim: dim)
       i.toolTip = r.id == nil ? nil : "Open \(r.name)"
       menu.addItem(i)
     }
