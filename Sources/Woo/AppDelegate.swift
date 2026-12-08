@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     statusItem.menu = menu
     _ = store
     ClaudeHooks.repairIfMoved()
+    Updates.shared.start()
     engine.onChange = { [weak self] in self?.updateIcon() }
     engine.start()
     updateIcon()
@@ -107,6 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.addItem(.separator())
     if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)); menu.addItem(.separator()) }
     else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)); menu.addItem(.separator()) }
+    if let version = Updates.shared.pending { action("Update to Woo \(version)…", #selector(checkForUpdates)) }
     action("Settings…", #selector(openSettings), key: ",")
     if engine.paused { action("Resume", #selector(resume)) }
     else {
@@ -153,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
   @objc func resume() { engine.resume(); updateIcon() }
   @objc func openSettings() { showSettings() }
+  @objc func checkForUpdates() { Updates.shared.check() }
   @objc func quit() { NSApp.terminate(nil) }
 
   func showSettings() {

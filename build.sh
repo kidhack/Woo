@@ -1,18 +1,61 @@
 #!/bin/sh
 # build.sh - build Woo.app from this folder.
-#   sh build.sh            build ./build/Woo.app
+#   sh build.sh            build ./build/Woo.app (signed ad hoc; no certificate needed)
 #   sh build.sh --install  also copy it to /Applications (quitting a running Woo first) and open it
+#
+# release.sh sets these; you normally don't:
+#   WOO_VERSION        the version, X.Y.Z (default: the latest vX.Y.Z tag, or 0.0.0)
+#   WOO_SIGN_IDENTITY  a Developer ID Application identity: sign with it and the hardened runtime
+#                      (default: ad hoc)
+#   WOO_UPDATES=1      put Sparkle's feed in Info.plist, so the app checks for updates. Builds without it
+#                      never check, so a build of your own isn't replaced by a release.
 set -e
 cd "$(dirname "$0")"
-VERSION=1.0
+
+# Sparkle's public key for update signatures (the private key is in the maintainer's Keychain)
+SPARKLE_PUBLIC_KEY="l3cQkpQWjY3cE72OmkpDSI7IfBVequijo6u519mS4ro="
+FEED_URL="https://github.com/kidhack/Woo/releases/latest/download/appcast.xml"
+
+VERSION="${WOO_VERSION:-$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null | sed 's/^v//')}"
+VERSION="${VERSION:-0.0.0}"
+case "$VERSION" in
+  *[!0-9.]* | .* | *. | *..*) echo "version must be X.Y.Z, not $VERSION" >&2; exit 1 ;;
+esac
+IFS=. read -r MAJOR MINOR PATCH EXTRA <<EOF
+$VERSION
+EOF
+if [ -z "$PATCH" ] || [ -n "$EXTRA" ] || [ "$MINOR" -gt 99 ] || [ "$PATCH" -gt 99 ]; then
+  echo "version must be X.Y.Z with Y and Z under 100, not $VERSION" >&2; exit 1
+fi
+# CFBundleVersion, which Sparkle compares: always increasing with the version, and no commit needed to bump it
+BUILD=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+
+IDENTITY="${WOO_SIGN_IDENTITY:--}"
+if [ "$WOO_UPDATES" = 1 ] && [ -z "$SPARKLE_PUBLIC_KEY" ]; then
+  echo "WOO_UPDATES=1 needs SPARKLE_PUBLIC_KEY in build.sh" >&2; exit 1
+fi
+
 swift build -c release --product Woo
 swift build -c release --product WooHook
 BIN="$(swift build -c release --show-bin-path)/Woo"
 APP=build/Woo.app
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN" "$APP/Contents/MacOS/Woo"
 cp "$(dirname "$BIN")/WooHook" "$APP/Contents/MacOS/woo-hook"
+# Sparkle, without its XPC services: they are only for sandboxed apps
+ditto "$(dirname "$BIN")/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"
+install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/Woo"
+
+if [ "$WOO_UPDATES" = 1 ]; then
+  UPDATE_KEYS="
+  <key>SUFeedURL</key><string>$FEED_URL</string>
+  <key>SUPublicEDKey</key><string>$SPARKLE_PUBLIC_KEY</string>
+  <key>SURequireSignedFeed</key><true/>
+  <key>SUVerifyUpdateBeforeExtraction</key><true/>
+  <key>SUEnableSystemProfiling</key><false/>"
+fi
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -24,17 +67,34 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>Woo</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>$(date +%Y%m%d%H%M)</string>
+  <key>CFBundleVersion</key><string>$BUILD</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Lights the Wooting light bar when something needs you.</string>
+  <key>NSHumanReadableCopyright</key><string>Lights the Wooting light bar when something needs you.</string>$UPDATE_KEYS
 </dict>
 </plist>
 PLIST
-# Ad hoc signing, with the designated requirement pinned to the bundle id: the default one is the build's
-# hash, so every rebuild looked like a new app to the Keychain and asked again for the calendar feed.
-codesign --force --sign - --timestamp=none -r='designated => identifier "com.kidhack.woo"' "$APP"
-echo "built $APP"
+
+# Sign from the inside out (never --deep), as Sparkle's documentation describes for apps built outside Xcode.
+if [ "$IDENTITY" = - ]; then
+  # Ad hoc, with the app's designated requirement pinned to the bundle id: the default one is the build's
+  # hash, so every rebuild looked like a new app to the Keychain and asked again for the calendar feed.
+  sign() { codesign --force --sign - --timestamp=none "$@"; }
+  APP_REQUIREMENT='designated => identifier "com.kidhack.woo"'
+else
+  # Developer ID: hardened runtime and a secure timestamp, as notarization requires. The designated
+  # requirement is the default one (bundle id and team), which stays the same from one release to the next.
+  sign() { codesign --force --sign "$IDENTITY" --options runtime --timestamp "$@"; }
+fi
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+sign "$SPARKLE/Versions/B/Autoupdate"
+sign "$SPARKLE/Versions/B/Updater.app"
+sign "$SPARKLE"
+sign --identifier com.kidhack.woo.hook "$APP/Contents/MacOS/woo-hook"
+if [ -n "$APP_REQUIREMENT" ]; then sign -r="$APP_REQUIREMENT" "$APP"; else sign "$APP"; fi
+codesign --verify --strict "$APP"
+echo "built $APP $VERSION ($BUILD)$([ "$IDENTITY" = - ] && echo ', ad hoc')$([ "$WOO_UPDATES" = 1 ] && echo ', checks for updates')"
+
 if [ "$1" = "--install" ]; then
   osascript -e 'with timeout of 5 seconds' -e 'tell application id "com.kidhack.woo" to quit' -e 'end timeout' >/dev/null 2>&1 || true
   sleep 1
