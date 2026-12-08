@@ -245,6 +245,8 @@ struct GeneralPane: View {
           StepSlider(title: "Dim after", value: $store.config.dimKeys.seconds, stops: StepSlider.dimAfter).nested()
           NumberField(title: "Dimmed brightness", value: $store.config.dimKeys.percent, range: 0...90, unit: "%").nested()
         }
+      } header: {
+        Text("Global")
       }
       Section {
         SwitchRow(title: "Device status", isOn: $store.config.statusEnabled)
