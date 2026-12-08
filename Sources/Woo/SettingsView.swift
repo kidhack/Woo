@@ -211,8 +211,8 @@ extension View {
   /// A row that belongs to the switch above it: indented one step per `level`. (Kept in the normal text
   /// color: gray read as disabled.)
   func nested(_ level: Int = 1) -> some View { padding(.leading, CGFloat(20 * level)) }
-  /// Every row as tall as one with a color well (taller than a switch), so rows with and without
-  /// a color line up.
+  /// The minimum row height in Settings: as tall as a row with a color well (taller than a switch), so
+  /// every row on every pane lines up. Give it to each control row; captions and list labels keep their size.
   func row() -> some View { frame(minHeight: 23) }
 }
 
@@ -229,15 +229,15 @@ struct GeneralPane: View {
   var body: some View {
     Form {
       Section {
-        LabeledContent("Keyboard", value: keyboard)
+        LabeledContent("Keyboard", value: keyboard).row()
         HStack {
           Text("Brightness")
           Slider(value: Binding(get: { Double(store.config.brightness) }, set: { store.config.brightness = Int($0) }), in: 16...255)
           Text("\(Int(Double(store.config.brightness) / 2.55))%").monospacedDigit().frame(width: 44, alignment: .trailing)
-        }
+        }.row()
         Toggle(isOn: $store.config.globalEffect) {
           Tipped("Show background effect", "Fills empty space with keyboard's current effect.")
-        }
+        }.row()
         SwitchRow(title: "Dim keys when idle",
                   tip: "Dims the keys when you stop typing. The light bar stays bright. Wootility's dim and sleep times must be longer than this, or the keyboard's own sleep takes over first.",
                   isOn: $store.config.dimKeys.enabled)
@@ -263,12 +263,12 @@ struct GeneralPane: View {
           do { try LoginItem.set(on); loginError = nil } catch { loginError = error.localizedDescription }
           launchAtLogin = LoginItem.enabled
           if LoginItem.needsApproval { loginError = "Approve Woo in System Settings → General → Login Items." }
-        }))
+        })).row()
         if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
       }
       Section {
         if updates.enabled {
-          Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks }, set: { updates.setAutomaticallyChecks($0) }))
+          Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks }, set: { updates.setAutomaticallyChecks($0) })).row()
         }
         HStack {
           Text(Self.version).foregroundStyle(.secondary)
@@ -278,7 +278,7 @@ struct GeneralPane: View {
           } else {
             Text("Builds made with build.sh don't check for updates.").font(.caption).foregroundStyle(.secondary)
           }
-        }
+        }.row()
       }
       Section {
         HStack {
@@ -286,7 +286,7 @@ struct GeneralPane: View {
           HelpTip("Previews every app and status in your colors.")
           Spacer()
           Button("Open Log") { NSWorkspace.shared.open(Log.url) }
-        }
+        }.row()
       }
     }
     .formStyle(.grouped)
@@ -357,7 +357,7 @@ struct AppsPane: View {
         HStack {
           addMenu
           Spacer()
-        }
+        }.row()
       }
       if !lookalikes.isEmpty {
         Section {
@@ -367,8 +367,8 @@ struct AppsPane: View {
       Section {
         Toggle(isOn: $store.config.meeting.enabled) {
           Label { Tipped("Calendar", "Pulses the bar when a meeting starts.") } icon: { Image(systemName: "calendar") }
-        }
-        if store.config.meeting.enabled { Button("Calendar Settings…") { pane = .calendar } }
+        }.row()
+        if store.config.meeting.enabled { Button("Calendar Settings…") { pane = .calendar }.row() }
       }
     }
     .formStyle(.grouped)
@@ -585,7 +585,7 @@ struct RemoveAppSection: View {
       HStack {
         Button("Remove app", role: .destructive, action: remove)
         Spacer()
-      }
+      }.row()
     }
   }
 }
@@ -671,19 +671,19 @@ struct MeetingsTab: View {
   var body: some View {
     Form {
       Section {
-        Toggle("Pulse the bar when a meeting starts", isOn: $store.config.meeting.enabled)
+        Toggle("Pulse the bar when a meeting starts", isOn: $store.config.meeting.enabled).row()
         if store.config.meeting.enabled {
           HStack {
             Group {
               if reveal { TextField("Calendar feed URL", text: $draft) } else { SecureField("Calendar feed URL", text: $draft) }
             }
             Button(reveal ? "Hide" : "Show") { reveal.toggle() }
-          }.nested()
+          }.row().nested()
           HStack {
             Button("Save and Test") { saveAndTest() }.disabled(testing || draft == store.feedURL && store.feedURL.isEmpty)
             if !store.feedURL.isEmpty { Button("Remove") { draft = ""; store.saveFeedURL(""); result = "Feed removed." } }
             Spacer()
-          }.nested()
+          }.row().nested()
           if !result.isEmpty { Text(result).font(.caption).foregroundStyle(result.contains("failed") ? .red : .secondary) }
         }
       } header: {
@@ -696,9 +696,9 @@ struct MeetingsTab: View {
             Spacer()
             TextField("Your email", text: $store.config.meeting.myEmail, prompt: Text("you@example.com"))
               .labelsHidden().multilineTextAlignment(.trailing).frame(maxWidth: 280)
-          }
-          Toggle("Only meetings with a Zoom link", isOn: $store.config.meeting.zoomOnly)
-          Toggle("Skip events marked free", isOn: $store.config.meeting.skipFree)
+          }.row()
+          Toggle("Only meetings with a Zoom link", isOn: $store.config.meeting.zoomOnly).row()
+          Toggle("Skip events marked free", isOn: $store.config.meeting.skipFree).row()
           NumberField(title: "Start pulsing before the meeting", value: $store.config.meeting.leadMinutes, range: 0...30, unit: "min")
           NumberField(title: "Stop pulsing after the start", value: $store.config.meeting.giveUpMinutes, range: 1...120, unit: "min",
                       help: "Joining or snoozing stops it sooner.")
