@@ -41,7 +41,7 @@ import Testing
 @Test(arguments: [
   ([2, 7], [2, 7]), ([5, 5], [5, 5]), ([3, 17], [2, 8]), ([1, 30], [1, 9]), ([30, 1], [9, 1]), ([15, 5], [8, 2]),
   ([0, 12], [0, 10]), ([12, 0], [10, 0]), ([0, 0], [0, 0]), ([4, 4, 4], [4, 3, 3]), ([1, 1, 40], [1, 1, 8]),
-])
+] as [([Int], [Int])])
 func allocation(counts: [Int], expected: [Int]) {
   #expect(allocate(counts, total: 10) == expected)
 }
