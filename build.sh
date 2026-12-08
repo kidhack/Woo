@@ -48,6 +48,25 @@ ditto "$(dirname "$BIN")/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.fr
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"
 install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/Woo"
 
+# The app icon, made in Icon Composer. actool comes with Xcode (not the Command Line Tools alone), so
+# without it the app just gets the generic icon. It writes Assets.car for macOS 26 and later and
+# AppIcon.icns for older systems.
+if xcrun --find actool >/dev/null 2>&1; then
+  # absolute paths: actool runs in a helper process that resolves relative ones against its own folder
+  ICON_TMP="$(mktemp -d)"
+  if ! xcrun actool "$PWD/Resources/AppIcon.icon" --compile "$PWD/$APP/Contents/Resources" --app-icon AppIcon \
+    --platform macosx --target-device mac --minimum-deployment-target 14.0 \
+    --output-partial-info-plist "$ICON_TMP/icon.plist" --output-format human-readable-text >"$ICON_TMP/log"; then
+    cat "$ICON_TMP/log" >&2; rm -rf "$ICON_TMP"; exit 1
+  fi
+  rm -rf "$ICON_TMP"
+  ICON_KEYS="
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIconName</key><string>AppIcon</string>"
+else
+  echo "note: Xcode's actool isn't available, so Woo.app gets the generic icon" >&2
+fi
+
 if [ "$WOO_UPDATES" = 1 ]; then
   UPDATE_KEYS="
   <key>SUFeedURL</key><string>$FEED_URL</string>
@@ -70,7 +89,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$BUILD</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Lights the Wooting light bar when something needs you.</string>$UPDATE_KEYS
+  <key>NSHumanReadableCopyright</key><string>Lights the Wooting light bar when something needs you.</string>$ICON_KEYS$UPDATE_KEYS
 </dict>
 </plist>
 PLIST

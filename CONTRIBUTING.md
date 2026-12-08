@@ -4,7 +4,8 @@ Thanks for wanting to help! Bug reports, ideas, new apps for the catalog and cod
 
 ## Getting set up
 
-You need macOS 14 or later on Apple silicon and Xcode or the Command Line Tools. A Wooting 80HE+
+You need macOS 14 or later on Apple silicon and Xcode or the Command Line Tools (the app icon needs
+Xcode: it's an Icon Composer file, `Resources/AppIcon.icon`, compiled by `actool`). A Wooting 80HE+
 helps, but you can do a lot without one: the tests, the layout rules and the settings window all
 run without a keyboard.
 

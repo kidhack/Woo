@@ -33,7 +33,7 @@ unzip it, move `Woo.app` to your Applications folder and open it. Releases are s
 Developer ID and notarized by Apple, so macOS opens them without complaint, and Woo keeps itself up
 to date ([Updates](#updates)).
 
-Or build it yourself (you need Xcode or the Command Line Tools):
+Or build it yourself (you need Xcode or the Command Line Tools; without Xcode the app gets the generic icon):
 
 ```sh
 git clone https://github.com/kidhack/Woo.git
