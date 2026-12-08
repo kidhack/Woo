@@ -1,0 +1,8 @@
+node_modules/
+legacy/config.json
+build/
+.build/
+.DS_Store
+.swiftpm/
+issue-body.md
+legacy/wootattn-helper
