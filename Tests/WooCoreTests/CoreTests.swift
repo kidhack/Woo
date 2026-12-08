@@ -276,6 +276,8 @@ func allocation(counts: [Int], expected: [Int]) {
   #expect(source.sessions.map(\.id) == ["a", "b"])
   #expect(source.lane?.colors == [RGB(255, 106, 0), RGB(0, 200, 255)])
   #expect(source.current == "1 needs input, 1 complete")
+  // the log gets counts, never session titles
+  #expect(source.logLine == "Claude: 1 needs input, 1 complete")
   source.config.showUnread = false
   _ = source.poll(now: now)
   #expect(source.sessions.map(\.id) == ["a"])

@@ -78,8 +78,10 @@ public final class MeetingSource: AttentionSource {
           let changed = list.map { "\($0.uid)@\($0.start)-\($0.end)" } != self.events.map { "\($0.uid)@\($0.start)-\($0.end)" }
           self.events = list; self.error = nil; self.fetchedAt = now
           let nx = self.next(now: now)
-          let msg = "\(list.count) meeting\(list.count == 1 ? "" : "s") in the next week" + (nx.map { ", next \"\($0.title)\" \(Self.when($0.startDate, now: now))" } ?? "")
-          if changed { self.log("calendar: \(msg)") }
+          let count = "\(list.count) meeting\(list.count == 1 ? "" : "s") in the next week"
+          let msg = count + (nx.map { ", next \"\($0.title)\" \(Self.when($0.startDate, now: now))" } ?? "")
+          // the log never gets meeting titles
+          if changed { self.log("calendar: " + count + (nx.map { ", next one \(Self.when($0.startDate, now: now))" } ?? "")) }
           if changed { self.onUpdate?() }
           done?("Calendar refreshed: \(msg)")
         case .failure(let e):
@@ -175,6 +177,14 @@ public final class MeetingSource: AttentionSource {
     if fetchedAt == nil { return "Meetings: loading calendar…" }
     if let n = next(now: now) { return "Next: \(n.title) \(Self.when(n.startDate, now: now))" }
     return "Meetings: none in the next week"
+  }
+
+  /// `summary` without meeting titles.
+  public var logLine: String {
+    let now = Date(), line = summary(now: now)
+    if due(now: now) != nil { return "Meeting now" }
+    if line.hasPrefix("Next: "), let n = next(now: now) { return "Next meeting \(Self.when(n.startDate, now: now))" }
+    return line
   }
 
   static func time(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }

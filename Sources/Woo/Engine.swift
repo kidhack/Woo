@@ -100,7 +100,7 @@ final class Engine {
       lastPoll[s.id] = now
       if s.poll(now: now) {
         changed = true
-        Log.write(s.id == "claude" ? claudeLine() : s.summary)
+        Log.write(s.logLine)
       }
     }
     if now.timeIntervalSince(lastKeyboardCheck) >= 2 { lastKeyboardCheck = now; checkKeyboard() }
@@ -115,11 +115,6 @@ final class Engine {
     updateKeyDimming()
     render()
     if changed { onChange?() }
-  }
-
-  private func claudeLine() -> String {
-    let list = claude.sessions.map { ($0.state == .needsInput ? "!" : "*") + String($0.title.prefix(30)) }.joined(separator: ", ")
-    return claude.summary + (list.isEmpty ? "" : " | " + list)
   }
 
   /// Compose the bar from every source: status takes the whole bar, otherwise notifications by priority.

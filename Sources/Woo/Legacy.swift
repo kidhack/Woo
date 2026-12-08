@@ -48,7 +48,6 @@ enum Legacy {
     let now = Date()
     for s in e.sources { _ = s.poll(now: now) }
     for s in e.sources where s.id != "meeting" { print(s.summary) }
-    for s in e.claude.sessions { print("  \(s.state == .needsInput ? "needs input" : "unread     ")  \(s.title)") }
     let bar = e.compose(now: now)
     print("bar (left to right):", bar.pixels.map { $0?.description ?? "off" }.joined(separator: " "))
     print("LEDs:", bar.allocation.sorted { $0.key < $1.key }.map { "\(e.displayName($0.key)) \($0.value)" }.joined(separator: ", "))

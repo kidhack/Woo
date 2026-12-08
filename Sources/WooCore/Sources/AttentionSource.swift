@@ -20,6 +20,8 @@ public protocol AttentionSource: AnyObject {
   func animating(now: Date) -> Bool
   /// One line for the menu.
   var summary: String { get }
+  /// One line for the log: like `summary`, but never a session or meeting title.
+  var logLine: String { get }
 }
 
 public extension AttentionSource {
@@ -27,6 +29,7 @@ public extension AttentionSource {
   var status: RGB? { nil }
   func overlay(_ px: inout Pixels, allocation: [String: Int], now: Date) {}
   func animating(now: Date) -> Bool { false }
+  var logLine: String { summary }
 }
 
 /// Run a command and return its standard output (nil on failure or timeout).
