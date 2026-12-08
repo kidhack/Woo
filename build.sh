@@ -35,8 +35,13 @@ if [ "$WOO_UPDATES" = 1 ] && [ -z "$SPARKLE_PUBLIC_KEY" ]; then
   echo "WOO_UPDATES=1 needs SPARKLE_PUBLIC_KEY in build.sh" >&2; exit 1
 fi
 
-swift build -c release --product Woo
-swift build -c release --product WooHook
+# SwiftPM records the deployment target (14.0) as the SDK the app was built with, and macOS draws an app
+# for the SDK it was built with: as 14.0, Woo got the old controls instead of the current ones. Record
+# the SDK this build really uses; Woo still runs on macOS 14 and later.
+SDK_VERSION="$(xcrun --show-sdk-version)"
+LINK_SDK="-Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker $SDK_VERSION"
+swift build -c release --product Woo $LINK_SDK
+swift build -c release --product WooHook $LINK_SDK
 BIN="$(swift build -c release --show-bin-path)/Woo"
 APP=build/Woo.app
 rm -rf "$APP"
@@ -112,6 +117,7 @@ sign "$SPARKLE"
 sign --identifier com.kidhack.woo.hook "$APP/Contents/MacOS/woo-hook"
 if [ -n "$APP_REQUIREMENT" ]; then sign -r="$APP_REQUIREMENT" "$APP"; else sign "$APP"; fi
 codesign --verify --strict "$APP"
+vtool -show-build "$APP/Contents/MacOS/Woo" | grep -q "sdk $SDK_VERSION" || { echo "Woo isn't marked as built with SDK $SDK_VERSION" >&2; exit 1; }
 echo "built $APP $VERSION ($BUILD)$([ "$IDENTITY" = - ] && echo ', ad hoc')$([ "$WOO_UPDATES" = 1 ] && echo ', checks for updates')"
 
 if [ "$1" = "--install" ]; then
