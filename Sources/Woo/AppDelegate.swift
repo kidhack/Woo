@@ -100,20 +100,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       info(until == .distantFuture ? "Paused" : "Paused until \(until.formatted(date: .omitted, time: .shortened))")
     }
     if let step = engine.testStep(now) { info("Test pattern \(step.index + 1) of \(step.count): \(step.name)") }
-    if !store.config.claude.removed { info(engine.claude.summary) }
-    for a in engine.apps where a.app.enabled { info(a.summary) }
-    info(engine.mic.summary)
-    info(engine.camera.summary)
-    info(engine.screen.summary)
-    info(engine.meeting.summary(now: now))
-    let hidden = engine.compose(now: now).hidden
-    if !hidden.isEmpty { info("Not on the bar right now: " + hidden.map(engine.displayName).joined(separator: ", ")) }
-    if let k = engine.keyboard { info("Keyboard: \(k)" + (engine.slot.map { ", profile \($0 + 1)" } ?? "") + (engine.keysDimmed != nil ? ", keys dimmed" : "")) }
-    else { info("Keyboard: not connected") }
+    addNotificationRows(to: menu, now: now)
+    if engine.keyboard == nil { info("Keyboard not connected") }
+    if let e = engine.claude.error, !store.config.claude.removed { info("Claude: \(e)") }
+    if let e = engine.meeting.error { info("Calendar: \(e.prefix(60))") }
     menu.addItem(.separator())
-    if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)) }
-    else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)) }
-    action("Refresh Calendar", #selector(refreshCalendar), enabled: engine.meeting.configured)
+    if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)); menu.addItem(.separator()) }
+    else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)); menu.addItem(.separator()) }
+    action("Settings…", #selector(openSettings), key: ",")
     if engine.paused { action("Resume", #selector(resume)) }
     else {
       let pause = NSMenuItem(title: "Pause", action: nil, keyEquivalent: "")
@@ -124,36 +118,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       pause.submenu = sub
       menu.addItem(pause)
     }
-    action("Show Test Pattern", #selector(testPattern))
-    menu.addItem(.separator())
-    action("Settings…", #selector(openSettings), key: ",")
     action("Quit Woo", #selector(quit), key: "q")
+  }
+
+  /// What's on the bar right now, as small colored dots: statuses, then notifications left to right.
+  private func addNotificationRows(to menu: NSMenu, now: Date) {
+    let rows = engine.menuRows(now: now)
+    if rows.isEmpty { let i = NSMenuItem(title: "Nothing waiting", action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i); return }
+    let all = rows.statuses + rows.onBar
+    let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
+    for r in all {
+      let i = NSMenuItem(title: r.name, action: #selector(openRow(_:)), keyEquivalent: "")
+      i.target = self
+      i.representedObject = r.id
+      i.image = MenuDots.image(r.dots, minWidth: w)
+      i.toolTip = r.id == nil ? nil : "Open \(r.name)"
+      menu.addItem(i)
+    }
+  }
+
+  /// An app row opens the app; a status row opens Settings.
+  @objc func openRow(_ sender: NSMenuItem) {
+    guard let id = sender.representedObject as? String else { showSettings(); return }
+    let bundleID = id == engine.claude.id ? ClaudePane.bundleID : id
+    guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+    NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
   }
 
   @objc func snoozeMeeting() { engine.meeting.snooze(); Log.write("meeting snoozed until \(engine.meeting.snoozedUntil!)"); engine.repaint() }
   @objc func unsnoozeMeeting() { engine.meeting.unsnooze(); engine.repaint() }
-  @objc func refreshCalendar() {
-    engine.meeting.refresh { [weak self] msg in
-      self?.engine.repaint()
-      self?.notify(msg)
-    }
-  }
   @objc func pauseFor(_ sender: NSMenuItem) {
     engine.pause(until: sender.tag == 0 ? .distantFuture : Date().addingTimeInterval(Double(sender.tag) * 60))
     updateIcon()
   }
   @objc func resume() { engine.resume(); updateIcon() }
-  @objc func testPattern() { engine.showTestPattern() }
   @objc func openSettings() { showSettings() }
   @objc func quit() { NSApp.terminate(nil) }
-
-  private func notify(_ message: String) {
-    let a = NSAlert()
-    a.messageText = "Woo"
-    a.informativeText = message
-    NSApp.activate(ignoringOtherApps: true)
-    a.runModal()
-  }
 
   func showSettings() {
     if settingsWindow == nil {

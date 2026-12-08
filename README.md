@@ -69,8 +69,8 @@ three: one in-between LED).
 
 With more than ten things to show, the apps shrink in proportion (each keeps at least one LED), so
 the split still shows which side is busier. The keyboard shows at most four colors at once, so apps
-are kept in a priority order (Settings → Apps): when the bar runs out of colors the lowest ones wait,
-and the menu lists them under *Not on the bar right now*.
+are kept in a priority order (Settings → Apps): when the bar runs out of colors the lowest ones wait
+until there's room.
 
 The menu bar icon is a white pill of five segments, your notifications in miniature (two LEDs per
 segment): a segment is solid while a notification in it is lit. Status (microphone, camera, screen
@@ -97,8 +97,12 @@ whole pill is faint while Woo is paused or the keyboard isn't connected.
 - **Calendar**: paste your calendar's secret iCal address and click **Save and Test**. In Google
   Calendar it is under Settings → your calendar → Integrate calendar → *Secret address in iCal
   format* (it ends in `basic.ics`). It is stored in your Keychain, not in a file. Add your email so
-  meetings you declined are skipped.
-- **General**: turn on **Open Woo at login**.
+  meetings you declined are skipped. Woo fetches the feed every 5 minutes; **Save and Test** fetches
+  it right away.
+- **General**: turn on **Open Woo at login**. **Show Test Pattern** previews your colors, 1.5
+  seconds per step: Claude (needs input, then complete), each turned-on app on its side (three
+  numbered items, then the no-number color), all notifications together, then each status and the
+  meeting color across the whole bar. The menu says which step is showing.
   **Dim keys when idle** (on, 5 minutes, 30%; the time runs from 10 seconds to an hour): after that
   long without typing, Woo dims the keys and leaves the light bar bright, and the next key press
   brings them back within half a second. While dimmed the keys hold still (an animated effect
@@ -120,14 +124,14 @@ the calendar address again.
 
 ## Menu
 
-- one status line per source, plus the keyboard
+- **What's on the bar**: one row per app with something lit, left to right as on the bar, each with
+  a small dot in its color (Claude gets orange for sessions that need input and cyan for finished
+  ones). Active statuses come first. Click an app's row to open it. Below them, a line appears only
+  when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
+  read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
-- **Refresh Calendar**: fetch the feed now (it is also refreshed every 5 minutes)
+- **Settings…**
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume
-- **Show Test Pattern**: a preview in your colors, 1.5 seconds per step: Claude (needs input, then
-  complete), each turned-on app on its side (three numbered items, then the no-number color), all
-  notifications together, then each status and the meeting color across the whole bar. The menu says
-  which step is showing.
 - **Quit Woo**: the keyboard's own saved light bar comes back
 
 ## Where the information comes from
