@@ -1,10 +1,48 @@
 # Woo
 
-A menu bar app that turns the Wooting 80HE+ light bar into an attention light. The bar is horizontal;
-LED 1 is on the left. Woo shows two kinds of signal:
+**Your keyboard's light bar, finally telling you something useful.**
 
-**Notifications**: something is waiting for you, until you deal with it. One LED per item, filled from
-each app's place on the bar: from the left end, from the right end, or (middle) out from the center.
+<!-- logo coming soon -->
+
+Woo is a tiny macOS menu bar app that turns the light bar on a Wooting 80HE+ into an attention
+light you can read without looking away from your work. Claude waiting on you? Orange on the left.
+Three unread in Slack? Three red LEDs on the right. Mic hot? The whole bar goes yellow.
+
+```
+🟧 🟧 🟦 ⬛ ⬛ ⬛ ⬛ 🟥 🟥 🟥    two Claude sessions need you, one finished, three Slack unreads
+🟨 🟨 🟨 🟨 🟨 🟨 🟨 🟨 🟨 🟨    you're on a call and the mic is open
+```
+
+- **No permissions, no peeking.** Woo reads the same signals as the orange and green dots in your
+  menu bar. It knows *that* your mic is on, never what it hears. Your calendar address lives in the
+  Keychain.
+- **Nothing gets saved to the keyboard.** Woo only writes to the keyboard's memory, so quitting
+  puts your own light bar right back.
+- **Calm by default.** Nothing blinks except a gentle pulse when a meeting starts and you haven't
+  joined.
+
+> Woo is a fan project, not made by or affiliated with Wooting. It talks to the keyboard with a
+> reverse-engineered protocol. It's built and tested on an 80HE+; use it at your own risk.
+
+## Quick start
+
+```sh
+git clone https://github.com/kidhack/Woo.git
+cd Woo
+sh build.sh --install
+```
+
+You need a Wooting 80HE+ (the one with the light bar), macOS 14 or later on Apple silicon, and
+Xcode or the Command Line Tools. Woo opens its settings on first run; the rest of this page is the
+details.
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What lights up
+
+**Notifications**: something is waiting for you, until you deal with it. The bar is horizontal and
+LED 1 is on the left. One LED per item, filled from each app's place on the bar: from the left end,
+from the right end, or (middle) out from the center.
 
 | What | Where (default) | Color |
 |---|---|---|
@@ -32,20 +70,16 @@ three: one in-between LED).
 With more than ten things to show, the apps shrink in proportion (each keeps at least one LED), so
 the split still shows which side is busier. The keyboard shows at most four colors at once, so apps
 are kept in a priority order (Settings → Apps): when the bar runs out of colors the lowest ones wait,
-and the menu lists them under *Not on the bar right now*. Nothing blinks except the meeting pulse.
+and the menu lists them under *Not on the bar right now*.
 
 The menu bar icon is a white pill of five segments, your notifications in miniature (two LEDs per
 segment): a segment is solid while a notification in it is lit. Status (microphone, camera, screen
-sharing, quick entry) doesn't show there, so the icon still shows what's waiting during a call. The whole pill is faint while Woo is paused or the
-keyboard isn't connected.
+sharing, quick entry) doesn't show there, so the icon still shows what's waiting during a call. The
+whole pill is faint while Woo is paused or the keyboard isn't connected.
 
-## Install
+## Setup
 
-```sh
-sh build.sh --install
-```
-
-That builds `Woo.app`, copies it to `/Applications` and opens it. Then, from the menu bar icon,
+`sh build.sh --install` builds `Woo.app`, copies it to `/Applications` and opens it. Then, from the menu bar icon,
 **Settings…**:
 
 - **Apps**: turn apps on and off and drag them between the **Left**, **Middle** and **Right** lists
