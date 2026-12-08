@@ -20,11 +20,20 @@ Three unread in Slack? Three red LEDs on the right. Mic hot? The whole bar goes 
   puts your own light bar right back.
 - **Calm by default.** Nothing blinks except a gentle pulse when a meeting starts and you haven't
   joined.
+- **Quiet on the network.** Woo makes two kinds of request: it fetches your calendar feed, and it
+  checks GitHub for updates. Nothing about you is sent ([details](#updates)).
 
 > Woo is a fan project, not made by or affiliated with Wooting. It talks to the keyboard with a
 > reverse-engineered protocol. It's built and tested on an 80HE+; use it at your own risk.
 
 ## Quick start
+
+Download `Woo.zip` from the [latest release](https://github.com/kidhack/Woo/releases/latest),
+unzip it, move `Woo.app` to your Applications folder and open it. Releases are signed with a
+Developer ID and notarized by Apple, so macOS opens them without complaint, and Woo keeps itself up
+to date ([Updates](#updates)).
+
+Or build it yourself (you need Xcode or the Command Line Tools):
 
 ```sh
 git clone https://github.com/kidhack/Woo.git
@@ -32,9 +41,8 @@ cd Woo
 sh build.sh --install
 ```
 
-You need a Wooting 80HE+ (the one with the light bar), macOS 14 or later on Apple silicon, and
-Xcode or the Command Line Tools. Woo opens its settings on first run; the rest of this page is the
-details.
+You need a Wooting 80HE+ (the one with the light bar) and macOS 14 or later on Apple silicon. Woo
+opens its settings on first run; the rest of this page is the details.
 
 Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -79,8 +87,8 @@ whole pill is faint while Woo is paused or the keyboard isn't connected.
 
 ## Setup
 
-`sh build.sh --install` builds `Woo.app`, copies it to `/Applications` and opens it. Then, from the menu bar icon,
-**Settings…**:
+Open Woo from your Applications folder (or `sh build.sh --install`, which builds `Woo.app`, copies it
+to `/Applications` and opens it). Then, from the menu bar icon, **Settings…**:
 
 - **Apps**: turn apps on and off and drag them between the **Left**, **Middle** and **Right** lists
   (or use the ↑ ↓ that appear over a row; they cross into the next list at either end). Within a list,
@@ -110,17 +118,43 @@ whole pill is faint while Woo is paused or the keyboard isn't connected.
   the light bar off too, and Woo can't light it then.
   **Device status** turns every status off at once (microphone, camera, screen sharing and Claude
   quick entry); under it are each status and how long notifications show during one.
+  **Check for updates automatically** and **Check for Updates…** are at the bottom, with Woo's
+  version ([Updates](#updates)).
 
 Requirements: macOS 14 or later, a Mac with Apple silicon (the build is arm64), and the Wooting
 Background Service is fine to leave running.
 
 ### On another Mac
 
-Copy `/Applications/Woo.app` over (or copy this folder and run `sh build.sh --install`; that needs
-Xcode or the Command Line Tools). Woo is signed ad hoc, not notarized, so the first time macOS may
-refuse to open a copied app: right-click it → **Open**, or run
-`xattr -dr com.apple.quarantine /Applications/Woo.app`. Settings don't travel with the app; paste
-the calendar address again.
+Download the release there too, or copy `/Applications/Woo.app` over. A build of your own
+(`sh build.sh`) is signed ad hoc, not notarized, so macOS may refuse to open a copy of it on another
+Mac: right-click it → **Open**, or run `xattr -dr com.apple.quarantine /Applications/Woo.app`.
+Settings don't travel with the app; paste the calendar address again.
+
+## Updates
+
+Woo updates itself with [Sparkle](https://sparkle-project.org). The second time you open it, it asks
+whether to check for updates automatically; you can change that later in Settings → General, or
+click **Check for Updates…** there any time. When there's an update Woo shows what's new and installs
+it when you say so. If an automatic check finds one while you're busy in another app, Woo doesn't
+pop up a window: an **Update to Woo X…** item appears in its menu instead.
+
+What the check does on the network:
+
+- It downloads `appcast.xml` from the latest GitHub release
+  (`https://github.com/kidhack/Woo/releases/latest/download/appcast.xml`), about once a day if you
+  turned automatic checks on, otherwise only when you click **Check for Updates…**. Like any web
+  request it reaches GitHub with your IP address, plus a user agent naming Woo's and Sparkle's
+  versions. Sparkle's optional system profile (Mac model, macOS version and so on) is turned off.
+- Only when you choose to install an update does it download `Woo.zip` from that release.
+
+Updates are signed twice: Apple's Developer ID signature and notarization, and Sparkle's own key, which
+Woo checks for both the feed and the download before installing anything. Keep Woo in your
+Applications folder: Sparkle can't update a copy that macOS runs from Downloads or another
+quarantined location.
+
+Builds you make with `sh build.sh` never check for updates (they have no feed address), so your own
+build is never replaced by a release.
 
 ## Menu
 
@@ -130,6 +164,7 @@ the calendar address again.
   when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
   read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
+- **Update to Woo X…**: shows the update an automatic check found (only shown then)
 - **Settings…**
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume
 - **Quit Woo**: the keyboard's own saved light bar comes back
@@ -235,10 +270,14 @@ notification colors for its side of the bar, a `status` color that takes over th
 `Compose.swift`.
 
 macOS asks once whether Woo can read its Keychain item; choose **Always Allow**. The bar works while
-the question is open; only the calendar waits for the answer. `build.sh` signs ad hoc but pins the
-signature's requirement to the bundle id, so later builds count as the same app and don't ask again
-(the default ad hoc requirement is the build's hash, which changes every time). The trade-off: any
-app signed with Woo's bundle id could read the item without asking.
+the question is open; only the calendar waits for the answer. Releases are signed with a Developer
+ID, so every release counts as the same app and updates don't ask again. `build.sh` signs ad hoc but
+pins the signature's requirement to the bundle id, so later builds of your own count as the same app
+too (the default ad hoc requirement is the build's hash, which changes every time). The trade-off:
+any app signed with Woo's bundle id could read the item without asking. Switching between a release
+and a build of your own changes the signature, so macOS asks once more; choose **Always Allow** again.
+
+`release.sh` publishes releases; it's for the maintainer (see [CONTRIBUTING.md](CONTRIBUTING.md#releasing)).
 
 ## Legacy
 

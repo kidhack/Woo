@@ -16,6 +16,10 @@ sh build.sh                # build ./build/Woo.app
 sh build.sh --install      # build, copy to /Applications and open it
 ```
 
+`build.sh` signs the app ad hoc, so you don't need a certificate. Your builds don't check for updates,
+so a release never replaces them; `swift build` fetches [Sparkle](https://sparkle-project.org), the
+update framework, the first time.
+
 To see the settings window without clicking through it, render every page to images:
 
 ```sh
@@ -51,10 +55,35 @@ to how the bar is laid out, open an issue first so we can talk it through.
 - **Never write to the keyboard's flash.** Woo only writes to RAM, so quitting always restores the
   user's own setup. Keep it that way.
 - **Keep it calm.** No blinking or flashing for ordinary notifications.
+- **No new network requests.** Woo fetches the calendar feed and checks GitHub for updates, and
+  that's all. Anything more needs a discussion first, and the README must say what it sends.
 - **Keep secrets out of the repo.** The calendar address is a secret and belongs in the Keychain.
   Never commit a real feed URL, email address or token, including in test fixtures (use
   `example.com`).
 - **US English** in code, comments and docs.
+
+## Releasing
+
+Releases are published by the maintainer with `release.sh`, which needs things that only exist on the
+maintainer's Mac:
+
+- a **Developer ID Application** certificate in the login Keychain (`release.sh` finds it, or takes
+  `WOO_SIGN_IDENTITY`; it's never written in the repo)
+- notarization credentials saved as the notarytool profile `woo`
+  (`xcrun notarytool store-credentials woo`)
+- Sparkle's private signing key in the login Keychain (made once with Sparkle's `generate_keys`, in
+  `.build/artifacts/sparkle/Sparkle/bin/`); its public key is `SPARKLE_PUBLIC_KEY` in `build.sh`. A
+  backup is kept outside the Keychain: without the key, existing installs can't update.
+
+```sh
+git switch main && git pull
+sh release.sh 1.2.0 notes.md      # notes.md: the release notes, in Markdown
+```
+
+It builds with the hardened runtime, notarizes and staples the app, zips it, signs the zip and the
+appcast with Sparkle's key, and creates the GitHub release `v1.2.0` with `Woo.zip` and `appcast.xml`
+attached. Nothing is committed: installed copies read the appcast from the latest release. Versions
+are `X.Y.Z` (Y and Z under 100), and each release must be higher than the last.
 
 ## Reporting a bug
 
