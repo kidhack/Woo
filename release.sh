@@ -50,6 +50,7 @@ fi
 KEY=$("$SPARKLE_BIN/generate_keys" -p 2>/dev/null) || die "no Sparkle signing key in your Keychain (see CONTRIBUTING.md)"
 grep -q "^SPARKLE_PUBLIC_KEY=\"$KEY\"\$" build.sh || die "the Sparkle key in your Keychain doesn't match SPARKLE_PUBLIC_KEY in build.sh"
 xcrun notarytool history --keychain-profile woo >/dev/null 2>&1 || die "no notarytool profile \"woo\" (see CONTRIBUTING.md)"
+xcrun --find actool >/dev/null 2>&1 || die "no actool, so the release would have the generic icon: install Xcode"
 
 # ---------- build, notarize, staple ----------
 WOO_VERSION="$VERSION" WOO_SIGN_IDENTITY="$WOO_SIGN_IDENTITY" WOO_UPDATES=1 sh build.sh
