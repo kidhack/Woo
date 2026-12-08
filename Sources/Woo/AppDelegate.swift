@@ -107,7 +107,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.addItem(.separator())
     if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)) }
     else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)) }
-    action("Refresh Calendar", #selector(refreshCalendar), enabled: engine.meeting.configured)
     if engine.paused { action("Resume", #selector(resume)) }
     else {
       let pause = NSMenuItem(title: "Pause", action: nil, keyEquivalent: "")
@@ -118,7 +117,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       pause.submenu = sub
       menu.addItem(pause)
     }
-    action("Show Test Pattern", #selector(testPattern))
     menu.addItem(.separator())
     action("Settings…", #selector(openSettings), key: ",")
     action("Quit Woo", #selector(quit), key: "q")
@@ -150,28 +148,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   @objc func snoozeMeeting() { engine.meeting.snooze(); Log.write("meeting snoozed until \(engine.meeting.snoozedUntil!)"); engine.repaint() }
   @objc func unsnoozeMeeting() { engine.meeting.unsnooze(); engine.repaint() }
-  @objc func refreshCalendar() {
-    engine.meeting.refresh { [weak self] msg in
-      self?.engine.repaint()
-      self?.notify(msg)
-    }
-  }
   @objc func pauseFor(_ sender: NSMenuItem) {
     engine.pause(until: sender.tag == 0 ? .distantFuture : Date().addingTimeInterval(Double(sender.tag) * 60))
     updateIcon()
   }
   @objc func resume() { engine.resume(); updateIcon() }
-  @objc func testPattern() { engine.showTestPattern() }
   @objc func openSettings() { showSettings() }
   @objc func quit() { NSApp.terminate(nil) }
-
-  private func notify(_ message: String) {
-    let a = NSAlert()
-    a.messageText = "Woo"
-    a.informativeText = message
-    NSApp.activate(ignoringOtherApps: true)
-    a.runModal()
-  }
 
   func showSettings() {
     if settingsWindow == nil {

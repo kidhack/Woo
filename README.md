@@ -97,8 +97,12 @@ whole pill is faint while Woo is paused or the keyboard isn't connected.
 - **Calendar**: paste your calendar's secret iCal address and click **Save and Test**. In Google
   Calendar it is under Settings → your calendar → Integrate calendar → *Secret address in iCal
   format* (it ends in `basic.ics`). It is stored in your Keychain, not in a file. Add your email so
-  meetings you declined are skipped.
-- **General**: turn on **Open Woo at login**.
+  meetings you declined are skipped. Woo fetches the feed every 5 minutes; **Save and Test** fetches
+  it right away.
+- **General**: turn on **Open Woo at login**. **Show Test Pattern** previews your colors, 1.5
+  seconds per step: Claude (needs input, then complete), each turned-on app on its side (three
+  numbered items, then the no-number color), all notifications together, then each status and the
+  meeting color across the whole bar. The menu says which step is showing.
   **Dim keys when idle** (on, 5 minutes, 30%; the time runs from 10 seconds to an hour): after that
   long without typing, Woo dims the keys and leaves the light bar bright, and the next key press
   brings them back within half a second. While dimmed the keys hold still (an animated effect
@@ -126,12 +130,7 @@ the calendar address again.
   when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
   read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
-- **Refresh Calendar**: fetch the feed now (it is also refreshed every 5 minutes)
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume
-- **Show Test Pattern**: a preview in your colors, 1.5 seconds per step: Claude (needs input, then
-  complete), each turned-on app on its side (three numbered items, then the no-number color), all
-  notifications together, then each status and the meeting color across the whole bar. The menu says
-  which step is showing.
 - **Quit Woo**: the keyboard's own saved light bar comes back
 
 ## Where the information comes from
