@@ -100,16 +100,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       info(until == .distantFuture ? "Paused" : "Paused until \(until.formatted(date: .omitted, time: .shortened))")
     }
     if let step = engine.testStep(now) { info("Test pattern \(step.index + 1) of \(step.count): \(step.name)") }
-    if !store.config.claude.removed { info(engine.claude.summary) }
-    for a in engine.apps where a.app.enabled { info(a.summary) }
-    info(engine.mic.summary)
-    info(engine.camera.summary)
-    info(engine.screen.summary)
-    info(engine.meeting.summary(now: now))
-    let hidden = engine.compose(now: now).hidden
-    if !hidden.isEmpty { info("Not on the bar right now: " + hidden.map(engine.displayName).joined(separator: ", ")) }
-    if let k = engine.keyboard { info("Keyboard: \(k)" + (engine.slot.map { ", profile \($0 + 1)" } ?? "") + (engine.keysDimmed != nil ? ", keys dimmed" : "")) }
-    else { info("Keyboard: not connected") }
+    addNotificationRows(to: menu, now: now)
+    if engine.keyboard == nil { info("Keyboard not connected") }
+    if let e = engine.claude.error, !store.config.claude.removed { info("Claude: \(e)") }
+    if let e = engine.meeting.error { info("Calendar: \(e.prefix(60))") }
     menu.addItem(.separator())
     if engine.meeting.due(now: now) != nil { action("Snooze This Meeting", #selector(snoozeMeeting)) }
     else if engine.meeting.snoozedUntil.map({ now < $0 }) ?? false { action("Unsnooze Meetings", #selector(unsnoozeMeeting)) }
@@ -128,6 +122,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     menu.addItem(.separator())
     action("Settings…", #selector(openSettings), key: ",")
     action("Quit Woo", #selector(quit), key: "q")
+  }
+
+  /// What's on the bar right now, as colored count dots: statuses, then notifications left to right,
+  /// then the ones waiting for room.
+  private func addNotificationRows(to menu: NSMenu, now: Date) {
+    let rows = engine.menuRows(now: now)
+    if rows.isEmpty { let i = NSMenuItem(title: "Nothing waiting", action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i); return }
+    let all = rows.statuses + rows.onBar + rows.waiting
+    let w = all.map { MenuBadgeImage.width($0.badges) }.max() ?? 0
+    func add(_ r: MenuRow, dim: Bool = false) {
+      let i = NSMenuItem(title: r.name, action: #selector(openRow(_:)), keyEquivalent: "")
+      i.target = self
+      i.representedObject = r.id
+      i.image = MenuBadgeImage.image(r.badges, minWidth: w, dim: dim)
+      i.toolTip = r.id == nil ? nil : "Open \(r.name)"
+      menu.addItem(i)
+    }
+    rows.statuses.forEach { add($0) }
+    rows.onBar.forEach { add($0) }
+    if !rows.waiting.isEmpty {
+      menu.addItem(.sectionHeader(title: "Not on the bar right now"))
+      rows.waiting.forEach { add($0, dim: true) }
+    }
+  }
+
+  /// An app row opens the app; a status row opens Settings.
+  @objc func openRow(_ sender: NSMenuItem) {
+    guard let id = sender.representedObject as? String else { showSettings(); return }
+    let bundleID = id == engine.claude.id ? ClaudePane.bundleID : id
+    guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+    NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
   }
 
   @objc func snoozeMeeting() { engine.meeting.snooze(); Log.write("meeting snoozed until \(engine.meeting.snoozedUntil!)"); engine.repaint() }

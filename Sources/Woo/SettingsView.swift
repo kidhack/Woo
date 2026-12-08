@@ -755,7 +755,51 @@ enum SettingsSnapshot {
     }
     NSGraphicsContext.current = nil
     try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("icon.png"))
+    menuPreview(dir)
     print("wrote \(tabs.count) images to \(dir)")
     return 0
+  }
+
+  /// The top of the menu with sample rows, drawn like a dark menu, at 3x (menu.png).
+  static func menuPreview(_ dir: String) {
+    let mic = MenuRow(id: nil, name: "Microphone", badges: [MenuBadge(color: RGB(255, 200, 0), count: nil)])
+    let onBar = [
+      MenuRow(id: "claude", name: "Claude", badges: [MenuBadge(color: RGB(255, 106, 0), count: 2), MenuBadge(color: RGB(0, 200, 255), count: 1)]),
+      MenuRow(id: "a", name: "Linear", badges: [MenuBadge(color: RGB(94, 106, 210), count: nil)]),
+      MenuRow(id: "b", name: "Slack", badges: [MenuBadge(color: RGB(224, 30, 90), count: 5)]),
+    ]
+    let waiting = [MenuRow(id: "c", name: "Mail", badges: [MenuBadge(color: RGB(30, 140, 255), count: 12)])]
+    let all = [mic] + onBar + waiting
+    let w = all.map { MenuBadgeImage.width($0.badges) }.max() ?? 0
+    enum Line { case row(MenuRow, Bool), header(String), separator, plain(String) }
+    let lines: [Line] = [.row(mic, false)] + onBar.map { .row($0, false) } + [.header("Not on the bar right now"), .row(waiting[0], true),
+                         .separator, .plain("Refresh Calendar"), .plain("Pause"), .plain("Show Test Pattern")]
+    let scale = 3.0, width = 260.0, rowH = 22.0, sepH = 11.0
+    let height = lines.reduce(10.0) { h, l in if case .separator = l { return h + sepH }; return h + rowH }
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale), bitsPerSample: 8,
+                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    NSGraphicsContext.current!.cgContext.scaleBy(x: scale, y: scale)
+    NSColor(white: 0.17, alpha: 1).setFill()
+    NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: width, height: height), xRadius: 8, yRadius: 8).fill()
+    let text: [NSAttributedString.Key: Any] = [.font: NSFont.menuFont(ofSize: 13), .foregroundColor: NSColor(white: 0.93, alpha: 1)]
+    let header: [NSAttributedString.Key: Any] = [.font: NSFont.boldSystemFont(ofSize: 11), .foregroundColor: NSColor(white: 0.55, alpha: 1)]
+    var y = height - 5
+    for l in lines {
+      switch l {
+      case .row(let r, let dim):
+        y -= rowH
+        MenuBadgeImage.image(r.badges, minWidth: w, dim: dim).draw(at: NSPoint(x: 14, y: y + (rowH - MenuBadgeImage.height) / 2), from: .zero, operation: .sourceOver, fraction: 1)
+        (r.name as NSString).draw(at: NSPoint(x: 14 + w + 6, y: y + 3), withAttributes: text)
+      case .header(let t):
+        y -= rowH; (t as NSString).draw(at: NSPoint(x: 14, y: y + 4), withAttributes: header)
+      case .plain(let t):
+        y -= rowH; (t as NSString).draw(at: NSPoint(x: 14, y: y + 3), withAttributes: text)
+      case .separator:
+        y -= sepH; NSColor(white: 0.3, alpha: 1).setFill(); NSRect(x: 14, y: y + sepH / 2, width: width - 28, height: 1).fill()
+      }
+    }
+    NSGraphicsContext.current = nil
+    try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("menu.png"))
   }
 }

@@ -120,7 +120,13 @@ the calendar address again.
 
 ## Menu
 
-- one status line per source, plus the keyboard
+- **What's on the bar**: one row per app with something lit, left to right as on the bar, each with
+  colored dots that carry the count (Claude: an orange dot for sessions that need input and a cyan one
+  for finished sessions; an app: its color with the badge number, or a small dot when the badge has no
+  number). Active statuses come first, and apps waiting for room on the bar are listed, dimmed,
+  under *Not on the bar right now*. Click an app's row to open it. Below them, a line appears only
+  when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
+  read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
 - **Refresh Calendar**: fetch the feed now (it is also refreshed every 5 minutes)
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume

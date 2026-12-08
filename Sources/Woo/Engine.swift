@@ -145,7 +145,7 @@ final class Engine {
   private func statuses() -> [RGB] { config.statusEnabled ? sources.compactMap(\.status) : [] }
 
   /// Notification lanes in priority order.
-  private func lanes() -> [Lane] {
+  func lanes() -> [Lane] {
     sources.compactMap(\.lane).enumerated()
       .sorted { (config.rank($0.element.id), $0.offset) < (config.rank($1.element.id), $1.offset) }.map(\.element)
   }
