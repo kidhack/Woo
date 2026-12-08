@@ -221,6 +221,7 @@ extension View {
 struct GeneralPane: View {
   @ObservedObject var store: Store
   let engine: Engine
+  @ObservedObject var updates = Updates.shared
   @State private var launchAtLogin = LoginItem.enabled
   @State private var loginError: String?
   @State private var keyboard = ""
@@ -266,6 +267,20 @@ struct GeneralPane: View {
         if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
       }
       Section {
+        if updates.enabled {
+          Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks }, set: { updates.setAutomaticallyChecks($0) }))
+        }
+        HStack {
+          Text(Self.version).foregroundStyle(.secondary)
+          Spacer()
+          if updates.enabled {
+            Button("Check for Updates…") { updates.check() }.disabled(!updates.canCheck)
+          } else {
+            Text("Builds made with build.sh don't check for updates.").font(.caption).foregroundStyle(.secondary)
+          }
+        }
+      }
+      Section {
         HStack {
           Button("Show Test Pattern") { engine.showTestPattern() }
           HelpTip("Previews every app and status in your colors.")
@@ -277,6 +292,12 @@ struct GeneralPane: View {
     .formStyle(.grouped)
     .onAppear(perform: refresh)
     .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in refresh() }
+  }
+
+  static var version: String {
+    let info = Bundle.main.infoDictionary
+    guard let v = info?["CFBundleShortVersionString"] as? String else { return "Woo (development build)" }
+    return "Woo \(v) (\(info?["CFBundleVersion"] as? String ?? "?"))"
   }
 
   private func refresh() {
@@ -716,16 +737,20 @@ enum SettingsSnapshot {
     var tabs: [(String, AnyView)] = panes.map { name, p in
       (name, AnyView(SettingsView(store: store, engine: engine).detail(p).frame(width: 560, height: 600)))   // pane content only: offscreen rendering misses the split view
     }
+    // General as a release build shows it, with the update controls (scrolled to the bottom, where they are)
+    tabs.append(("general-release", AnyView(GeneralPane(store: store, engine: engine)
+      .onAppear { Updates.shared.previewing = true }.frame(width: 560, height: 820))))
     // the sidebar, with Slack turned off to show the grayed row
     var off = store.config.apps; if !off.isEmpty { off[0].enabled = false }
     let offStore = Store(engine: Engine(), feedURL: store.feedURL, persist: false)
     offStore.config.apps = off
     tabs.append(("sidebar", AnyView(SettingsView(store: offStore, engine: engine).sidebar.listStyle(.sidebar).frame(width: 560, height: 600))))
     for (name, view) in tabs {
-      let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 600), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+      let height = name == "general-release" ? 820.0 : 600.0
+      let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: height), styleMask: [.titled, .closable], backing: .buffered, defer: false)
       window.title = "Woo Settings"
       window.contentViewController = NSHostingController(rootView: view)
-      window.setContentSize(NSSize(width: 560, height: 600))
+      window.setContentSize(NSSize(width: 560, height: height))
       window.orderFrontRegardless()
       RunLoop.main.run(until: Date().addingTimeInterval(1.5))
       guard let v = window.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
