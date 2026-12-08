@@ -768,12 +768,10 @@ enum SettingsSnapshot {
       MenuRow(id: "a", name: "Linear", dots: [RGB(94, 106, 210)]),
       MenuRow(id: "b", name: "Slack", dots: [RGB(224, 30, 90)]),
     ]
-    let waiting = [MenuRow(id: "c", name: "Mail", dots: [RGB(30, 140, 255)])]
-    let all = [mic] + onBar + waiting
+    let all = [mic] + onBar
     let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
-    enum Line { case row(MenuRow, Bool), header(String), separator, plain(String) }
-    let lines: [Line] = [.row(mic, false)] + onBar.map { .row($0, false) } + [.header("Not on the bar right now"), .row(waiting[0], true),
-                         .separator, .plain("Refresh Calendar"), .plain("Pause"), .plain("Show Test Pattern")]
+    enum Line { case row(MenuRow), separator, plain(String) }
+    let lines: [Line] = all.map { .row($0) } + [.separator, .plain("Refresh Calendar"), .plain("Pause"), .plain("Show Test Pattern")]
     let scale = 3.0, width = 260.0, rowH = 22.0, sepH = 11.0
     let height = lines.reduce(10.0) { h, l in if case .separator = l { return h + sepH }; return h + rowH }
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale), bitsPerSample: 8,
@@ -783,16 +781,13 @@ enum SettingsSnapshot {
     NSColor(white: 0.17, alpha: 1).setFill()
     NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: width, height: height), xRadius: 8, yRadius: 8).fill()
     let text: [NSAttributedString.Key: Any] = [.font: NSFont.menuFont(ofSize: 13), .foregroundColor: NSColor(white: 0.93, alpha: 1)]
-    let header: [NSAttributedString.Key: Any] = [.font: NSFont.boldSystemFont(ofSize: 11), .foregroundColor: NSColor(white: 0.55, alpha: 1)]
     var y = height - 5
     for l in lines {
       switch l {
-      case .row(let r, let dim):
+      case .row(let r):
         y -= rowH
-        MenuDots.image(r.dots, minWidth: w, dim: dim).draw(at: NSPoint(x: 14, y: y + (rowH - MenuDots.height) / 2), from: .zero, operation: .sourceOver, fraction: 1)
+        MenuDots.image(r.dots, minWidth: w).draw(at: NSPoint(x: 14, y: y + (rowH - MenuDots.height) / 2), from: .zero, operation: .sourceOver, fraction: 1)
         (r.name as NSString).draw(at: NSPoint(x: 14 + w + 6, y: y + 3), withAttributes: text)
-      case .header(let t):
-        y -= rowH; (t as NSString).draw(at: NSPoint(x: 14, y: y + 4), withAttributes: header)
       case .plain(let t):
         y -= rowH; (t as NSString).draw(at: NSPoint(x: 14, y: y + 3), withAttributes: text)
       case .separator:

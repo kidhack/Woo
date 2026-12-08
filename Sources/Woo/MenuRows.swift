@@ -16,9 +16,7 @@ struct MenuRows: Equatable {
   var statuses: [MenuRow] = []
   /// notifications, left to right as they sit on the bar
   var onBar: [MenuRow] = []
-  /// notifications waiting because the keyboard ran out of colors
-  var waiting: [MenuRow] = []
-  var isEmpty: Bool { statuses.isEmpty && onBar.isEmpty && waiting.isEmpty }
+  var isEmpty: Bool { statuses.isEmpty && onBar.isEmpty }
 }
 
 extension Engine {
@@ -37,12 +35,10 @@ extension Engine {
 
     // left to right: the Left list outermost first, the Middle list, then the Right list innermost first
     let barOrder = config.column(.left) + config.column(.middle) + config.column(.right).reversed()
-    // while a status has the bar every lane is "hidden"; only a shortage of colors means waiting
+    // apps left off for lack of colors aren't listed (while a status has the bar every lane is
+    // "hidden", so that only counts without one)
     let short = rows.statuses.isEmpty ? Set(composeBar(lanes: lanes(), statuses: []).hidden) : []
-    for id in barOrder {
-      guard let row = notificationRow(id) else { continue }
-      if short.contains(id) { rows.waiting.append(row) } else { rows.onBar.append(row) }
-    }
+    rows.onBar = barOrder.filter { !short.contains($0) }.compactMap(notificationRow)
     return rows
   }
 
@@ -69,11 +65,10 @@ enum MenuDots {
   }
 
   /// The dots side by side, left-aligned in `minWidth` so every row's name starts in the same place.
-  /// `dim` for apps waiting for room on the bar.
-  static func image(_ dots: [RGB], minWidth: CGFloat = 0, dim: Bool = false) -> NSImage {
+  static func image(_ dots: [RGB], minWidth: CGFloat = 0) -> NSImage {
     NSImage(size: NSSize(width: max(minWidth, width(dots)), height: height), flipped: false) { _ in
       for (i, c) in dots.enumerated() {
-        NSColor(c).withAlphaComponent(dim ? 0.4 : 1).setFill()
+        NSColor(c).setFill()
         NSBezierPath(ovalIn: NSRect(x: CGFloat(i) * (diameter + gap), y: (height - diameter) / 2, width: diameter, height: diameter)).fill()
       }
       return true

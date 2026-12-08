@@ -69,8 +69,8 @@ three: one in-between LED).
 
 With more than ten things to show, the apps shrink in proportion (each keeps at least one LED), so
 the split still shows which side is busier. The keyboard shows at most four colors at once, so apps
-are kept in a priority order (Settings → Apps): when the bar runs out of colors the lowest ones wait,
-and the menu lists them under *Not on the bar right now*.
+are kept in a priority order (Settings → Apps): when the bar runs out of colors the lowest ones wait
+until there's room.
 
 The menu bar icon is a white pill of five segments, your notifications in miniature (two LEDs per
 segment): a segment is solid while a notification in it is lit. Status (microphone, camera, screen
@@ -122,9 +122,9 @@ the calendar address again.
 
 - **What's on the bar**: one row per app with something lit, left to right as on the bar, each with
   a small dot in its color (Claude gets orange for sessions that need input and cyan for finished
-  ones). Active statuses come first, and apps waiting for room on the bar are listed, dimmed, under
-  *Not on the bar right now*. Click an app's row to open it. Below them, a line appears only when
-  something needs attention: the keyboard isn't connected, or Claude or the calendar can't be read.
+  ones). Active statuses come first. Click an app's row to open it. Below them, a line appears only
+  when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
+  read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
 - **Refresh Calendar**: fetch the feed now (it is also refreshed every 5 minutes)
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume
