@@ -303,7 +303,8 @@ struct GeneralPane: View {
           if updates.enabled {
             Button("Check for Updates…") { updates.check() }.disabled(!updates.canCheck)
           } else {
-            Text("Builds made with build.sh don't check for updates.").font(.caption).foregroundStyle(.secondary)
+            // (http: the address redirects to the GitHub repo, and has no https of its own)
+            Link("woo.kidhack.com", destination: URL(string: "http://woo.kidhack.com")!)
           }
         }.row()
       }
