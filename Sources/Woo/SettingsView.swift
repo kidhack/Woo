@@ -26,7 +26,7 @@ struct SettingsView: View {
   var body: some View {
     HStack(spacing: 0) {
       VStack(spacing: 14) {
-        WooLogo()
+        WooLogo().frame(width: Self.sidebarWidth * 0.8)
         sidebar
           .listStyle(.sidebar)
           .scrollContentBackground(.hidden)
