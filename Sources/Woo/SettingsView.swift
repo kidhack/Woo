@@ -299,11 +299,10 @@ struct GeneralPane: View {
         }
         HStack {
           Text(Self.version).foregroundStyle(.secondary)
+          Link("woo.kidhack.com", destination: URL(string: "https://woo.kidhack.com")!)
           Spacer()
           if updates.enabled {
             Button("Check for Updates…") { updates.check() }.disabled(!updates.canCheck)
-          } else {
-            Link("woo.kidhack.com", destination: URL(string: "https://woo.kidhack.com")!)
           }
         }.row()
       }
