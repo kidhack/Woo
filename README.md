@@ -1,8 +1,11 @@
-# Woo
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Resources/woo-logomark-white.svg">
+    <img src="Resources/woo-logomark.svg" alt="Woo" width="320">
+  </picture>
+</h1>
 
 **Your keyboard's light bar, finally telling you something useful.**
-
-<!-- logo coming soon -->
 
 Woo is a tiny macOS menu bar app that turns the light bar on a Wooting 80HE+ into an attention
 light you can read without looking away from your work. Claude waiting on you? Orange on the left.
