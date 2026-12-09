@@ -495,9 +495,9 @@ func allocation(counts: [Int], expected: [Int]) {
   #expect(early.indices.filter { early[$0] != nil } == [4, 5])
   #expect(early.indices.filter { early[$0] != nil }.allSatisfy { later[$0] != nil })
   // launch flows outward: a ring's color shows up one ring farther out a little later
-  let a = Rainbow.frame(reach: 5, phase: 100, outward: true).pixels, b = Rainbow.frame(reach: 5, phase: 155, outward: true).pixels
+  let a = Rainbow.frame(reach: 5, phase: 100, outward: true).pixels, b = Rainbow.frame(reach: 5, phase: 100 + Rainbow.ringStep, outward: true).pixels
   #expect(b[2] == a[3])
   // quit flows inward: a ring's color shows up one ring closer in a little later
-  let c = Rainbow.frame(reach: 5, phase: 100, outward: false).pixels, d = Rainbow.frame(reach: 5, phase: 155, outward: false).pixels
+  let c = Rainbow.frame(reach: 5, phase: 100, outward: false).pixels, d = Rainbow.frame(reach: 5, phase: 100 + Rainbow.ringStep, outward: false).pixels
   #expect(d[3] == c[2])
 }

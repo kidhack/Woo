@@ -3,17 +3,19 @@
 //
 // The keyboard takes at most four solid layers per upload, but they stack (later ones on top; checked
 // with `Woo --probe nested`), so four nested layers make four rings mirrored around the middle: the
-// middle four LEDs, then one LED each side, three times. Each ring is a step around the color wheel from
-// the next, and the steps turn over time, so the colors flow through the rings.
+// middle four LEDs, then one LED each side, three times. Each ring is a small step around the color wheel
+// from the next, so the bar reads as a gradient, and the hues turn over time, so the colors flow through
+// the rings.
 import Foundation
 
 public enum Rainbow {
   /// How long the launch and quit animations take.
-  public static let duration: TimeInterval = 0.6
+  public static let duration: TimeInterval = 1.2
   /// The keyboard shows an upload about 15 ms later (`Woo --probe nested`); faster frames are never seen.
   public static let frameInterval: TimeInterval = 1.0 / 60
-  /// Degrees around the color wheel from one ring to the next, and how far the colors turn in one animation.
-  static let ringStep = 55.0, turn = 540.0
+  /// Degrees around the color wheel from one ring to the next (small, so neighboring rings blend into a
+  /// gradient rather than stripes), and how far the colors turn in one animation.
+  static let ringStep = 25.0, turn = 540.0
 
   public struct Frame: Equatable {
     /// what the bar shows
