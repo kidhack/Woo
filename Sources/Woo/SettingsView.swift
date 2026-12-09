@@ -45,6 +45,12 @@ struct SettingsView: View {
         SidebarItem(name: "Calendar", on: store.config.meeting.enabled) { Image(systemName: "calendar") }.tag(SettingsPane.calendar)
       }
     }
+    .safeAreaInset(edge: .top, spacing: 0) {
+      WooLogo()
+        .frame(height: 30)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18).padding(.top, 4).padding(.bottom, 10)
+    }
   }
 
   @ViewBuilder func detail(_ p: SettingsPane) -> some View {
