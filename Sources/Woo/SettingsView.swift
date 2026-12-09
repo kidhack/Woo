@@ -303,8 +303,7 @@ struct GeneralPane: View {
           if updates.enabled {
             Button("Check for Updates…") { updates.check() }.disabled(!updates.canCheck)
           } else {
-            // (http: the address redirects to the GitHub repo, and has no https of its own)
-            Link("woo.kidhack.com", destination: URL(string: "http://woo.kidhack.com")!)
+            Link("woo.kidhack.com", destination: URL(string: "https://woo.kidhack.com")!)
           }
         }.row()
       }
