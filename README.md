@@ -7,7 +7,7 @@
 
 <img align="right" src="docs/images/photos.png" alt="Three photos of the light bar on a Wooting 80HE+. Top: blue at both ends through cyan to green in the middle. Middle: cyan on the left, pink on the right, and the keyboard's own blue glow between them. Bottom: yellow on the left blending into green on the right." width="338">
 
-**Woo is a small MacOS menu bar app that adds functionality to the Wooting 80HE+ keyboard light indicator.**
+**Woo is a small macOS menu bar app that adds functionality to the Wooting 80HE+ keyboard light indicator.**
 
 <br clear="right">
 
@@ -22,7 +22,7 @@
 - **Device Status.** Show when your mic, camera, or screen share is live.
 - **Customize.** Set key dim on idle, show effects, and more settings.
 - **Events.** Pulses when a calendar event starts.
-- **Claude.** Shows chat session unread or "needs attention" status
+- **Claude.** Shows chat session unread or "needs attention" status.
 
 <br clear="right">
 
@@ -56,7 +56,7 @@ shows the current Woo status!
 **Requirements:**
 - Wooting 80HE+
 - macOS 14 or newer w/ Apple silicon
-- Apps must be installed and have ability to show dick notification badges (does not need to be turned on)
+- Apps must be installed and have ability to show Dock notification badges (does not need to be turned on)
 
 ## Learn more
 
