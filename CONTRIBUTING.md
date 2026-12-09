@@ -28,7 +28,7 @@ To see the settings window without clicking through it, render every page to ima
 swift build && mkdir -p /tmp/woo-snap && .build/debug/Woo --snapshot-settings /tmp/woo-snap
 ```
 
-The README's **Development** section explains how the code is laid out, and **Command line**
+[How the code is laid out](#how-the-code-is-laid-out) is below, and [Command line](#command-line)
 lists the debugging tools built into the app (`--status`, `--probe`, and so on).
 
 ## Easy first contributions
@@ -36,7 +36,8 @@ lists the debugging tools built into the app (`--status`, `--probe`, and so on).
 - **Add an app to the catalog.** Any app with a Dock badge already works through *Add App…*, but
   adding it to `Sources/WooCore/Catalog.swift` gives it a proper name and color out of the box.
 - **Try Woo with your apps** and report any app whose badge doesn't show up.
-- **Fix the docs.** If something in the README confused you, it will confuse the next person too.
+- **Fix the docs.** If something in the README or [docs](docs) confused you, it will confuse the next
+  person too.
 
 ## Making a change
 
@@ -59,11 +60,80 @@ to how the bar is laid out, open an issue first so we can talk it through.
   user's own setup. Keep it that way.
 - **Keep it calm.** No blinking or flashing for ordinary notifications.
 - **No new network requests.** Woo fetches the calendar feed and checks GitHub for updates, and
-  that's all. Anything more needs a discussion first, and the README must say what it sends.
+  that's all. Anything more needs a discussion first, and [docs/privacy.md](docs/privacy.md) must say
+  what it sends.
 - **Keep secrets out of the repo.** The calendar address is a secret and belongs in the Keychain.
   Never commit a real feed URL, email address or token, including in test fixtures (use
   `example.com`).
 - **US English** in code, comments and docs.
+
+## How the code is laid out
+
+- `Sources/WooCore`: the keyboard protocol (`Lightbar.swift`, `Protobuf.swift`), the layout
+  (`Compose.swift`), the calendar parser (`ICS.swift`), settings (`Config.swift`) and the sources.
+- `Sources/Woo`: the menu bar app, the engine that polls and uploads, the settings window, the
+  hook installer (`ClaudeHooks.swift`).
+- `Sources/WooHook`: the Claude Code hook (Foundation only, so it starts fast).
+
+An app with a Dock badge needs no code: add it in Settings, or to `Catalog.swift` to give it a
+name and color. For anything else, write a class conforming to `AttentionSource` (return a `lane` of
+notification colors for its side of the bar, a `status` color that takes over the bar, or paint an
+`overlay`), add it to `Engine.sources`, give it a section in `Config` and a pane in
+`SettingsView.swift`. The layout rules (status, sides, priority, the four-color limit) are in
+`Compose.swift`.
+
+## Command line
+
+The app binary has a few tools, handy for checking things without the menu:
+
+```sh
+W=/Applications/Woo.app/Contents/MacOS/Woo
+$W --status                    # what each source sees and the bar it would show
+$W --probe read                # the keyboard's active profile and rendered bar
+$W --probe restore             # re-activate the saved profile (if the bar is ever left lit)
+$W --probe                     # paint the bar red for 3 seconds, then reset
+$W --ics feed.ics FROM_MS TO_MS  # the meetings the calendar parser finds
+$W --install-hooks / --remove-hooks  # the Claude Code hook, same as the Settings toggle
+WOO_FEED=~/test.ics $W         # run with a local test feed instead of the Keychain one
+```
+
+Logs: `~/Library/Logs/Woo.log` (also **Settings → General → Open Log**).
+
+## Keyboard notes
+
+Woo talks to the keyboard's 0xFF55 HID interface with the protocol from
+[remy33/WootingLangBar](https://github.com/remy33/WootingLangBar) (reverse engineered, unofficial).
+It only writes the light bar profile to the keyboard's RAM; nothing is saved to it. Learned the
+hard way:
+
+- a bar profile with more than 4 layers is silently rejected, so Woo composes the bar per LED and
+  sends one solid layer per run of one color
+- every upload must carry a brightness: the keyboard keeps the last one it was given
+- alpha is ignored; with *Show background effect* off, unlit LEDs are dark
+- to hand the bar back, Woo re-activates the saved profile (an empty upload would lose the saved
+  indicator layers and keep Woo's brightness)
+- IOKit opens the interface shared, so Wootility and the Background Service keep working
+- the keys are dimmed with the RGB SDK's commands
+  ([WootingKb/wooting-rgb-sdk](https://github.com/WootingKb/wooting-rgb-sdk)): a dimmed copy of what the
+  keys show, then "reset all" to give them back; the light bar profile is untouched
+- the keyboard's RGB sleep turns the light bar off with the keys, and uploads while it sleeps neither
+  show nor wake it (`Woo --probe sleepwatch`)
+
+## Signing and the Keychain
+
+macOS asks once whether Woo can read its Keychain item; choose **Always Allow**. The bar works while
+the question is open; only the calendar waits for the answer. Releases are signed with a Developer
+ID, so every release counts as the same app and updates don't ask again. `build.sh` signs ad hoc but
+pins the signature's requirement to the bundle id, so later builds of your own count as the same app
+too (the default ad hoc requirement is the build's hash, which changes every time). The trade-off:
+any app signed with Woo's bundle id could read the item without asking. Switching between a release
+and a build of your own changes the signature, so macOS asks once more; choose **Always Allow** again.
+
+## Legacy
+
+`legacy/` holds the Node daemon Woo replaced, for reference. Its `config.json` (which held the
+calendar URL) and its compiled helper are kept out of git. `Woo --import-legacy <path to config.json>`
+reads that config.json if you have one.
 
 ## Releasing
 
