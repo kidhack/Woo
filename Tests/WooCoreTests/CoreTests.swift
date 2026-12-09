@@ -475,18 +475,29 @@ func allocation(counts: [Int], expected: [Int]) {
   #expect(testPatternSteps(off).allSatisfy { !["Microphone", "Camera", "Claude quick entry"].contains($0.name) })
 }
 
-@Test func rainbowGrowsFromTheMiddle() {
-  #expect(Rainbow.frame(0).allSatisfy { $0 == nil })                       // dark before it starts
-  #expect(Rainbow.frame(1).allSatisfy { $0 != nil })                       // the whole bar at the end
-  for p in stride(from: 0.0, through: 1.0, by: 0.05) {
-    let f = Rainbow.frame(p)
-    #expect(f == f.reversed())                                             // mirrored around the middle
-    #expect(runsToLayers(f).truncated == false)                            // within the keyboard's 4 runs
+@Test func rainbowFlowsFromTheMiddle() {
+  #expect(Rainbow.launch(0).pixels.allSatisfy { $0 == nil })               // launch starts dark
+  #expect(Rainbow.launch(1).pixels.allSatisfy { $0 != nil })               // and ends with the whole bar
+  #expect(Rainbow.quit(0).pixels.allSatisfy { $0 != nil })                 // quit starts with the whole bar
+  #expect(Rainbow.quit(1).pixels.allSatisfy { $0 == nil })                 // and ends dark
+  for t in stride(from: 0.0, through: 1.0, by: 0.02) {
+    for f in [Rainbow.launch(t), Rainbow.quit(t)] {
+      #expect(f.pixels == f.pixels.reversed())                             // mirrored around the middle
+      #expect(f.layers.count <= maxBarLayers)                              // the keyboard takes four layers
+    }
   }
-  // lit LEDs only grow, outward from the middle two
-  let early = Rainbow.frame(0.15), later = Rainbow.frame(0.6)
+  // the full bar shows four colors, one per ring: middle four LEDs, then one each side
+  let full = Rainbow.launch(1).pixels
+  #expect(Set(full.compactMap { $0 }).count == 4)
+  #expect(full[3] == full[6] && full[4] == full[3] && full[2] != full[3] && full[1] != full[2] && full[0] != full[1])
+  // launch: lit LEDs only grow, from the middle two
+  let early = Rainbow.launch(0.05).pixels, later = Rainbow.launch(0.4).pixels
   #expect(early.indices.filter { early[$0] != nil } == [4, 5])
-  #expect(later.indices.filter { early[$0] != nil }.allSatisfy { later[$0] != nil })
-  // the hues turn as it grows
-  #expect(Rainbow.frame(0.3)[4] != Rainbow.frame(0.7)[4])
+  #expect(early.indices.filter { early[$0] != nil }.allSatisfy { later[$0] != nil })
+  // launch flows outward: a ring's color shows up one ring farther out a little later
+  let a = Rainbow.frame(reach: 5, phase: 100, outward: true).pixels, b = Rainbow.frame(reach: 5, phase: 155, outward: true).pixels
+  #expect(b[2] == a[3])
+  // quit flows inward: a ring's color shows up one ring closer in a little later
+  let c = Rainbow.frame(reach: 5, phase: 100, outward: false).pixels, d = Rainbow.frame(reach: 5, phase: 155, outward: false).pixels
+  #expect(d[3] == c[2])
 }

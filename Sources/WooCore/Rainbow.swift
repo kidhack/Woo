@@ -1,25 +1,58 @@
-// The short rainbow on launch and quit: it grows out from the middle of the bar on a black background
-// on launch, and shrinks back into the middle on quit. The keyboard takes at most four solid color runs
-// per upload (no gradients), so each frame is two bands mirrored around the middle: an inner band and an
-// outer ring, three runs, with their hues turning as it grows.
+// The rainbow on launch and quit. On launch it grows out from the middle of the bar on a black
+// background with its colors flowing outward; on quit it flows inward and shrinks into the middle.
+//
+// The keyboard takes at most four solid layers per upload, but they stack (later ones on top; checked
+// with `Woo --probe nested`), so four nested layers make four rings mirrored around the middle: the
+// middle four LEDs, then one LED each side, three times. Each ring is a step around the color wheel from
+// the next, and the steps turn over time, so the colors flow through the rings.
 import Foundation
 
 public enum Rainbow {
   /// How long the launch and quit animations take.
-  public static let duration: TimeInterval = 0.15
+  public static let duration: TimeInterval = 0.6
+  /// The keyboard shows an upload about 15 ms later (`Woo --probe nested`); faster frames are never seen.
+  public static let frameInterval: TimeInterval = 1.0 / 60
+  /// Degrees around the color wheel from one ring to the next, and how far the colors turn in one animation.
+  static let ringStep = 55.0, turn = 540.0
 
-  /// The bar at `progress` (0: dark, 1: fully lit). Launch plays 0 → 1, quit plays 1 → 0.
-  public static func frame(_ progress: Double, ledCount: Int = Lightbar.ledCount) -> Pixels {
-    let p = max(0, min(1, progress))
-    let half = Double(ledCount) / 2
-    let radius = p * half                    // lit LEDs are closer than this to the middle
-    let inner = hue(p * 360 + 120), outer = hue(p * 360)
-    return (0..<ledCount).map { i in
-      // distance from the middle, in LEDs: 0 for the two middle ones (the middle one on an odd bar)
-      let d = abs(Double(i) + 0.5 - half) - 0.5
-      guard p > 0, d < radius else { return nil }
-      return d < radius / 2 ? inner : outer
+  public struct Frame: Equatable {
+    /// what the bar shows
+    public var pixels: Pixels
+    /// nested solid layers, outermost (bottom) first: at most four
+    public var layers: [[UInt8]]
+  }
+
+  /// The rings, as (nearest, farthest) distance from the middle in LEDs: 0 is the middle two LEDs.
+  static let rings = [(0, 1), (2, 2), (3, 3), (4, 4)]
+
+  /// The launch animation at `t` (0 → 1): the lit part grows out from the middle (easing out) over the
+  /// first 70%, then the whole bar flows; colors move outward.
+  public static func launch(_ t: Double) -> Frame {
+    let t = clamp(t), grow = clamp(t / 0.7)
+    return frame(reach: (1 - (1 - grow) * (1 - grow)) * 5, phase: t * turn, outward: true)
+  }
+
+  /// The quit animation at `t` (0 → 1): the colors move inward while the lit part shrinks into the
+  /// middle, slowly at first and then faster, as if sucked in.
+  public static func quit(_ t: Double) -> Frame {
+    let t = clamp(t)
+    return frame(reach: (1 - t * t) * 5, phase: t * turn, outward: false)
+  }
+
+  /// LEDs closer to the middle than `reach` are lit. Ring k's hue is `phase` minus (outward) or plus
+  /// (inward) k steps, so as `phase` grows each hue moves out (or in) a ring at a time.
+  static func frame(reach: Double, phase: Double, outward: Bool, ledCount: Int = 10) -> Frame {
+    let mid = ledCount / 2   // the middle two LEDs are mid - 1 and mid
+    var pixels = Pixels(repeating: nil, count: ledCount), layers: [[UInt8]] = []
+    // outermost first, so the inner rings paint over it
+    for (k, ring) in rings.enumerated().reversed() {
+      let far = min(ring.1, Int(reach.rounded(.up)) - 1)   // the farthest lit distance in this ring
+      guard reach > 0, far >= ring.0 else { continue }
+      let color = hue(outward ? phase - Double(k) * ringStep : phase + Double(k) * ringStep)
+      layers.append(solidLayer(color, mid - 1 - far, mid + far))
+      for i in (mid - 1 - far)...(mid + far) { pixels[i] = color }
     }
+    return Frame(pixels: pixels, layers: layers)
   }
 
   /// A fully saturated color at `degrees` around the color wheel (0 red, 120 green, 240 blue).
@@ -38,4 +71,6 @@ public enum Rainbow {
     func c(_ v: Double) -> UInt8 { UInt8((v * 255).rounded()) }
     return RGB(c(r), c(g), c(b))
   }
+
+  private static func clamp(_ v: Double) -> Double { max(0, min(1, v)) }
 }

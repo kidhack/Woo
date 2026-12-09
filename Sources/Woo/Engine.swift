@@ -63,14 +63,14 @@ final class Engine {
       Log.write("woke from sleep; repainting")
       self?.dropKeyboard(); self?.tick()
     }
-    playRainbow(from: 0, to: 1)
+    playRainbow(Rainbow.launch)
     tick()
   }
 
   /// Give the bar back to the keyboard's own effect (on quit).
   func stop() {
     timer?.invalidate(); animation?.invalidate()
-    if running && !paused { playRainbow(from: 1, to: 0) }
+    if running && !paused { playRainbow(Rainbow.quit) }
     if let bar, keysDimmed != nil { try? bar.restoreKeys(); keysDimmed = nil }
     if let bar, let slot { handBack(bar, slot) }
     bar?.close(); bar = nil
@@ -197,10 +197,10 @@ final class Engine {
   }
 
   // ---------- the rainbow on launch and quit ----------
-  /// Play `Rainbow` from one progress to the other over `Rainbow.duration`, uploading frames as fast as
-  /// the keyboard takes them (a few milliseconds each), on a black background. Blocks the main thread
-  /// for that long, which on quit keeps the app alive until it's done.
-  private func playRainbow(from: Double, to: Double) {
+  /// Play a rainbow animation (`Rainbow.launch` or `.quit`, given 0 → 1) over `Rainbow.duration` on a
+  /// black background, one upload per keyboard frame. Blocks the main thread for that long, which on
+  /// quit keeps the app alive until it's done.
+  private func playRainbow(_ frame: (Double) -> Rainbow.Frame) {
     guard let bar = connect() else { return }
     let brightness = max(0, min(255, config.brightness))
     do {
@@ -209,9 +209,11 @@ final class Engine {
       var frames = 0, t = 0.0
       while t < 1 {
         t = min(1, Date().timeIntervalSince(start) / Rainbow.duration)
-        let layers = runsToLayers(Rainbow.frame(from + (to - from) * t)).layers
-        try bar.upload(slot: slot!, layers: layers, inheritGlobal: false, brightness: brightness)
+        try bar.upload(slot: slot!, layers: frame(t).layers, inheritGlobal: false, brightness: brightness)
         frames += 1
+        // wait for the next keyboard frame (or the end)
+        let next = start.addingTimeInterval(Double(frames) * Rainbow.frameInterval)
+        if t < 1 { Thread.sleep(until: min(next, start.addingTimeInterval(Rainbow.duration))) }
       }
       Log.write("rainbow: \(frames) frames in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
       lastSignature = nil   // the next render uploads the bar as it should be
