@@ -18,13 +18,26 @@ struct SettingsView: View {
     return ids.enumerated().sorted { (store.config.rank($0.element), $0.offset) < (store.config.rank($1.element), $1.offset) }.map(\.element)
   }
 
+  /// The sidebar column's width: the logo and the panel below it.
+  static let sidebarWidth: CGFloat = 200
+
+  // A column of its own rather than NavigationSplitView, whose sidebar panel starts right under the window
+  // controls and leaves no room above it for the logo.
   var body: some View {
-    NavigationSplitView {
-      sidebar
-        .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
-        .toolbar(removing: .sidebarToggle)
-    } detail: {
+    HStack(spacing: 0) {
+      VStack(spacing: 14) {
+        WooLogo()
+        sidebar
+          .listStyle(.sidebar)
+          .scrollContentBackground(.hidden)
+          .background(SidebarMaterial())
+          .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+          .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.separator))
+      }
+      .frame(width: Self.sidebarWidth)
+      .padding(.leading, 10).padding(.top, 6).padding(.bottom, 10)
       detail(pane ?? .general)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     .frame(minWidth: 740, minHeight: 560)
   }
@@ -44,12 +57,6 @@ struct SettingsView: View {
         }
         SidebarItem(name: "Calendar", on: store.config.meeting.enabled) { Image(systemName: "calendar") }.tag(SettingsPane.calendar)
       }
-    }
-    .safeAreaInset(edge: .top, spacing: 0) {
-      WooLogo()
-        .frame(height: 30)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 18).padding(.top, 4).padding(.bottom, 10)
     }
   }
 
@@ -72,6 +79,16 @@ struct SettingsView: View {
 }
 
 // ---------- pieces ----------
+
+/// The translucent sidebar background macOS uses.
+struct SidebarMaterial: NSViewRepresentable {
+  func makeNSView(context: Context) -> NSVisualEffectView {
+    let v = NSVisualEffectView()
+    v.material = .sidebar; v.blendingMode = .behindWindow; v.state = .followsWindowActiveState
+    return v
+  }
+  func updateNSView(_ v: NSVisualEffectView, context: Context) {}
+}
 
 /// A color well bound to a hex string like "ff6a00".
 // Rows are plain HStacks (label, Spacer, control) so their contents center vertically: Form's own label
@@ -800,12 +817,14 @@ enum SettingsSnapshot {
     let offStore = Store(engine: Engine(), feedURL: store.feedURL, persist: false)
     offStore.config.apps = off
     tabs.append(("sidebar", AnyView(SettingsView(store: offStore, engine: engine).sidebar.listStyle(.sidebar).frame(width: 560, height: 600))))
+    // the whole window: the logo above the sidebar panel, and the General page
+    tabs.append(("window", AnyView(SettingsView(store: store, engine: engine).frame(width: 760, height: 600))))
     for (name, view) in tabs {
-      let height = name == "general-release" ? 820.0 : 600.0
-      let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: height), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+      let height = name == "general-release" ? 820.0 : 600.0, width = name == "window" ? 760.0 : 560.0
+      let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.titled, .closable], backing: .buffered, defer: false)
       window.title = "Woo Settings"
       window.contentViewController = NSHostingController(rootView: view)
-      window.setContentSize(NSSize(width: 560, height: height))
+      window.setContentSize(NSSize(width: width, height: height))
       window.orderFrontRegardless()
       RunLoop.main.run(until: Date().addingTimeInterval(1.5))
       guard let v = window.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
