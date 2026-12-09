@@ -474,3 +474,19 @@ func allocation(counts: [Int], expected: [Int]) {
   var off = Config(); off.statusEnabled = false
   #expect(testPatternSteps(off).allSatisfy { !["Microphone", "Camera", "Claude quick entry"].contains($0.name) })
 }
+
+@Test func rainbowGrowsFromTheMiddle() {
+  #expect(Rainbow.frame(0).allSatisfy { $0 == nil })                       // dark before it starts
+  #expect(Rainbow.frame(1).allSatisfy { $0 != nil })                       // the whole bar at the end
+  for p in stride(from: 0.0, through: 1.0, by: 0.05) {
+    let f = Rainbow.frame(p)
+    #expect(f == f.reversed())                                             // mirrored around the middle
+    #expect(runsToLayers(f).truncated == false)                            // within the keyboard's 4 runs
+  }
+  // lit LEDs only grow, outward from the middle two
+  let early = Rainbow.frame(0.15), later = Rainbow.frame(0.6)
+  #expect(early.indices.filter { early[$0] != nil } == [4, 5])
+  #expect(later.indices.filter { early[$0] != nil }.allSatisfy { later[$0] != nil })
+  // the hues turn as it grows
+  #expect(Rainbow.frame(0.3)[4] != Rainbow.frame(0.7)[4])
+}
