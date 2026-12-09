@@ -25,7 +25,7 @@ struct SettingsView: View {
   // controls and leaves no room above it for the logo.
   var body: some View {
     HStack(spacing: 0) {
-      VStack(spacing: 14) {
+      VStack(alignment: .leading, spacing: 14) {   // the logo lines up with the panel's left edge
         WooLogo().frame(width: Self.sidebarWidth * 0.64)   // 80% of 80%
           .contentShape(Rectangle())
           .onTapGesture { engine.playMorse() }   // shh
