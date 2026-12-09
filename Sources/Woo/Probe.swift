@@ -160,6 +160,28 @@ enum Probe {
         Thread.sleep(forTimeInterval: 0.5)
         print("keys avg after reset \(keyAvg(try bar.rendered()))")
         try barLine("bar after reset:")
+      case "nested":
+        // Do overlapping layers stack (later on top), so four nested layers show seven runs? And how long
+        // after an upload does the bar show it (the firmware's frame time)?
+        let red = RGB(255, 0, 0), yellow = RGB(255, 255, 0), green = RGB(0, 255, 0), blue = RGB(0, 0, 255)
+        for (name, layers) in [
+          ("outer first", [solidLayer(red, 0, 9), solidLayer(yellow, 1, 8), solidLayer(green, 2, 7), solidLayer(blue, 3, 6)]),
+          ("inner first", [solidLayer(blue, 3, 6), solidLayer(green, 2, 7), solidLayer(yellow, 1, 8), solidLayer(red, 0, 9)]),
+        ] {
+          try bar.upload(slot: slot, layers: layers, inheritGlobal: false, brightness: 255)
+          Thread.sleep(forTimeInterval: 0.4)
+          print("\(name):", try bar.renderedBar().map(\.description).joined(separator: " "))
+        }
+        var latencies: [Int] = []
+        for c in [red, green, blue, yellow, red, green] {
+          try bar.upload(slot: slot, layers: [solidLayer(c, 0, 9)], inheritGlobal: false, brightness: 255)
+          let t0 = Date()
+          func near(_ a: RGB) -> Bool { abs(Int(a.r) - Int(c.r)) < 40 && abs(Int(a.g) - Int(c.g)) < 40 && abs(Int(a.b) - Int(c.b)) < 40 }
+          while Date().timeIntervalSince(t0) < 0.5, !near(try bar.renderedBar()[0]) {}
+          latencies.append(Int(Date().timeIntervalSince(t0) * 1000))
+        }
+        print("upload to rendered (ms):", latencies)
+        try bar.activate(slot: slot); print("re-activated saved profile \(slot)")
       case "reset":
         try bar.reset(slot: slot); print("reset")
       case "restore":

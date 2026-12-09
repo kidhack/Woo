@@ -168,7 +168,9 @@ build is never replaced by a release.
 - **Update to Woo X…**: shows the update an automatic check found (only shown then)
 - **Settings…**
 - **Pause**: give the bar back to the keyboard for 15 minutes, an hour, or until you resume
-- **Quit Woo**: the keyboard's own saved light bar comes back
+- **Quit Woo**: a rainbow flows into the middle of the bar and shrinks away there, then the
+  keyboard's own saved light bar comes back. (On launch it grows out from the middle with its colors
+  flowing outward, then the bar shows what's waiting.)
 
 ## Where the information comes from
 

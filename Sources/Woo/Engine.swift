@@ -63,12 +63,14 @@ final class Engine {
       Log.write("woke from sleep; repainting")
       self?.dropKeyboard(); self?.tick()
     }
+    playRainbow(Rainbow.launch)
     tick()
   }
 
   /// Give the bar back to the keyboard's own effect (on quit).
   func stop() {
     timer?.invalidate(); animation?.invalidate()
+    if running && !paused { playRainbow(Rainbow.quit) }
     if let bar, keysDimmed != nil { try? bar.restoreKeys(); keysDimmed = nil }
     if let bar, let slot { handBack(bar, slot) }
     bar?.close(); bar = nil
@@ -192,6 +194,32 @@ final class Engine {
       RunLoop.main.add(t, forMode: .common)
       animation = t
     } else if !on, let a = animation { a.invalidate(); animation = nil }
+  }
+
+  // ---------- the rainbow on launch and quit ----------
+  /// Play a rainbow animation (`Rainbow.launch` or `.quit`, given 0 → 1) over `Rainbow.duration` on a
+  /// black background, one upload per keyboard frame. Blocks the main thread for that long, which on
+  /// quit keeps the app alive until it's done.
+  private func playRainbow(_ frame: (Double) -> Rainbow.Frame) {
+    guard let bar = connect() else { return }
+    let brightness = max(0, min(255, config.brightness))
+    do {
+      if slot == nil { slot = try bar.activeSlot() }
+      let start = Date()
+      var frames = 0, t = 0.0
+      while t < 1 {
+        t = min(1, Date().timeIntervalSince(start) / Rainbow.duration)
+        try bar.upload(slot: slot!, layers: frame(t).layers, inheritGlobal: false, brightness: brightness)
+        frames += 1
+        // wait for the next keyboard frame (or the end)
+        let next = start.addingTimeInterval(Double(frames) * Rainbow.frameInterval)
+        if t < 1 { Thread.sleep(until: min(next, start.addingTimeInterval(Rainbow.duration))) }
+      }
+      Log.write("rainbow: \(frames) frames in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+      lastSignature = nil   // the next render uploads the bar as it should be
+    } catch {
+      Log.write("keyboard: \(error)"); dropKeyboard()
+    }
   }
 
   // ---------- dimming the keys while you're away ----------
