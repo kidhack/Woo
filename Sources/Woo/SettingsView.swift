@@ -27,6 +27,7 @@ struct SettingsView: View {
     HStack(spacing: 0) {
       VStack(alignment: .leading, spacing: 14) {   // the logo lines up with the panel's left edge
         WooLogo().frame(width: Self.sidebarWidth * 0.64)   // 80% of 80%
+          .padding(.vertical, -8)   // trims the SVG's own top and bottom margins a little
           .contentShape(Rectangle())
           .onTapGesture { engine.playMorse() }   // shh
         sidebar
