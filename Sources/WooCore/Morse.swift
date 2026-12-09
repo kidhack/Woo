@@ -1,5 +1,5 @@
 // An easter egg: click the logo in Settings and the bar spells "MADE BY KIDHACK" in Morse code, white on
-// black, one letter at a time, centered: a dash is two LEDs, a dot one, with a dark LED between symbols.
+// black (the keyboard's own effect doesn't show through), one letter at a time, centered: a dash is two LEDs, a dot one, with a dark LED between symbols.
 // A letter has at most four symbols, so the widest (J, Q, Y: three dashes and a dot) fills the bar's ten
 // LEDs exactly. A word break ("/") lights the middle four, a run no letter has. The bar goes dark for a
 // moment before each letter.

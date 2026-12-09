@@ -176,7 +176,9 @@ final class Engine {
     let (layers, _, truncated) = runsToLayers(px)
     if truncated && !warnedLayers { warnedLayers = true; Log.write("more than \(maxBarLayers) color runs; the lowest ones are dropped") }
     let brightness = max(0, min(255, config.brightness))
-    let body = ledBarProfile(layers: layers, inheritGlobal: config.globalEffect, brightness: brightness)
+    // the keyboard's own effect shows through unlit LEDs, if turned on; the easter egg is on black
+    let inherit = config.globalEffect && morseStart == nil
+    let body = ledBarProfile(layers: layers, inheritGlobal: inherit, brightness: brightness)
     let sig = [UInt8(truncatingIfNeeded: slot ?? 255)] + body
     if !force && sig == lastSignature && px == pixels { setAnimating(animating(now)); return }
     let pixelsChanged = px != pixels
@@ -184,7 +186,7 @@ final class Engine {
     if let bar = connect() {
       do {
         if slot == nil { slot = try bar.activeSlot() }
-        try bar.upload(slot: slot!, layers: layers, inheritGlobal: config.globalEffect, brightness: brightness)
+        try bar.upload(slot: slot!, layers: layers, inheritGlobal: inherit, brightness: brightness)
         lastSignature = [UInt8(truncatingIfNeeded: slot!)] + body
       } catch {
         Log.write("keyboard: \(error)")
