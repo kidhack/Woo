@@ -521,6 +521,9 @@ struct BadgeAppPane: View {
       } footer: {
         if !installed { Text("\(app.name) isn't installed on this Mac.").font(.caption).foregroundStyle(.orange) }
       }
+      if let browser = GmailExtension.browser(forApp: app.id) {
+        GmailBadgeSection(browser: browser) { engine.apps.first(where: { $0.id == app.id })?.badge }
+      }
       Section {
         CurrentNotifications {
           guard let src = engine.apps.first(where: { $0.id == app.id }) else { return "–" }
@@ -575,6 +578,47 @@ struct AppRow<Icon: View>: View {
       drop(id, at.y > height / 2)
       return true
     }
+  }
+}
+
+/// On a Gmail browser app's page: Gmail has no Dock badge of its own, so offer Woo's extension that adds it.
+struct GmailBadgeSection: View {
+  let browser: GmailExtension.Browser
+  /// the app's badge right now
+  let badge: () -> String?
+  @State private var copied: Bool
+  @State private var seen = false
+  @State private var error: String?
+
+  init(browser: GmailExtension.Browser, copied: Bool = GmailExtension.isCopied, badge: @escaping () -> String?) {
+    self.browser = browser; self.badge = badge; _copied = State(initialValue: copied)
+  }
+
+  var body: some View {
+    Section {
+      Text("Gmail doesn't put its unread count on its Dock icon, so Woo has nothing to read. Woo's small \(browser.name) extension adds it. It reads the Inbox count and nothing else, and sends nothing anywhere.")
+        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      HStack {
+        Button(copied ? "Show Extension Again…" : "Install Extension…") {
+          do { try GmailExtension.install(for: browser); copied = true; error = nil } catch { self.error = error.localizedDescription }
+        }
+        Spacer()
+        if seen { Label("Woo sees Gmail's badge", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.callout) }
+      }.row()
+      if copied && !seen {
+        Text("In \(browser.name)'s extensions page, turn on Developer mode (top right), click Load unpacked and choose the \"\(GmailExtension.folderName)\" folder Woo showed in Finder. Then reload Gmail. With nothing unread there's no badge, so this turns green once a message comes in.")
+          .font(.callout).fixedSize(horizontal: false, vertical: true)
+      }
+      if let error { Text(error).font(.caption).foregroundStyle(.red) }
+    } header: {
+      Text("Dock badge")
+    }
+    .onAppear(perform: refresh)
+    .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in refresh() }
+  }
+
+  private func refresh() {
+    if let b = badge(), !b.isEmpty { seen = true }
   }
 }
 
@@ -742,6 +786,9 @@ enum SettingsSnapshot {
     // General as a release build shows it, with the update controls (scrolled to the bottom, where they are)
     tabs.append(("general-release", AnyView(GeneralPane(store: store, engine: engine)
       .onAppear { Updates.shared.previewing = true }.frame(width: 560, height: 820))))
+    // a Gmail browser app's Dock badge section, after Install Extension (it's only on such an app's page)
+    tabs.append(("gmail-badge", AnyView(Form { GmailBadgeSection(browser: GmailExtension.chrome, copied: true) { nil } }
+      .formStyle(.grouped).frame(width: 560, height: 600))))
     // the sidebar, with Slack turned off to show the grayed row
     var off = store.config.apps; if !off.isEmpty { off[0].enabled = false }
     let offStore = Store(engine: Engine(), feedURL: store.feedURL, persist: false)

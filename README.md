@@ -191,11 +191,21 @@ No permissions are needed for any of these.
   `~/.claude/settings.json` (Woo keeps a copy of the file before each change as `settings.json.bak-woo`).
 - **Slack and other apps**: the Dock badge, `lsappinfo info -only StatusLabel <bundle id>`, every
   2 seconds while the app is running. Woo knows the bundle IDs and colors of common work apps
-  (Teams, Outlook, Mail, Messages, WhatsApp, Discord, Telegram, Signal, Zoom, Notion, Linear, Figma,
-  Asana, ChatGPT, Superhuman; `Catalog.swift`), and **Add App…** also lists every other running
-  app. Whether an app shows a Dock badge is up to the app. Web apps (Gmail, Jira, Zendesk,
-  Intercom) have none in a browser tab; installed as a web app (Chrome: *Install page as app*,
-  Safari: *Add to Dock*) many do, and then they appear under *Other running apps*.
+  (Teams, Outlook, Mail, Gmail from Chrome, Messages, WhatsApp, Discord, Telegram, Signal, Zoom,
+  Notion, Linear, Figma, Asana, ChatGPT, Superhuman; `Catalog.swift`), and **Add App…** also lists
+  every other running app. Whether an app shows a Dock badge is up to the app. Web apps (Gmail, Jira,
+  Zendesk, Intercom) have none in a browser tab; installed as a web app (Chrome: *Install page as
+  app*, Safari: *Add to Dock*) many do, and then they appear under *Other running apps*.
+- **Gmail**: installed as an app from Chrome, Edge or Brave, Gmail still doesn't badge its Dock icon,
+  so Woo comes with a small extension that does (`Extensions/GmailBadge`). It reads the Inbox's
+  unread count from Gmail's sidebar and sets the app's badge to it; it asks for no permissions and
+  sends nothing anywhere. To install it, open Gmail's page in Woo's settings and click **Install
+  Extension…**: Woo copies it to `~/Library/Application Support/Woo/Woo Gmail Badge`, shows that
+  folder in Finder and opens the browser's extensions page. There, turn on *Developer mode*, click
+  *Load unpacked* and choose the folder, then reload Gmail. Browsers only install extensions in one
+  click from their store, which is why it takes these steps (and your organization may not allow
+  them). Woo keeps the copy up to date when it updates; the browser loads the new version the next
+  time it starts.
 - **Microphone**: CoreAudio's per-app audio list (macOS 14), the same thing behind the orange dot: on
   while any app has audio input running, including while you're muted in a call. Woo learns only
   which apps have the microphone open, never what it hears. A helper counts as its app (Chrome's
