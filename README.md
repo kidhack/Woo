@@ -10,10 +10,9 @@
 Woo is a tiny macOS menu bar app that turns the light bar on a Wooting 80HE+ into an attention
 light you can read without looking away from your work.
 
-```
-🟧 🟧 🟦 ⬛ ⬛ ⬛ ⬛ 🟥 🟥 🟥    two Claude sessions need you, one finished, three Slack unreads
-🟨 🟨 🟨 🟨 🟨 🟨 🟨 🟨 🟨 🟨    you're on a call and the mic is open
-```
+<img src="docs/images/lightbar.jpg" alt="The light bar on a Wooting 80HE+: one cyan LED on the left, four pink LEDs on the right, and the keyboard's own blue glow between them" width="100%">
+
+<sup>A Claude session finished (cyan, left) and four Slack messages are waiting (pink, right).</sup>
 
 ## At a glance
 
