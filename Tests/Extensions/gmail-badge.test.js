@@ -1,12 +1,18 @@
 // Checks the Gmail badge extension's counting against a fake page: node Tests/Extensions/gmail-badge.test.js
-// It fakes just enough of the page (the Inbox link's label, the title) and navigator to run badge.js.
+// It fakes just enough of the page (Gmail's logo and the sidebar's Inbox link, the title) and navigator
+// to run badge.js.
 const path = require("path");
 
 const calls = [];   // badges set, 0 for cleared
 let label = null, title = "Gmail";
 global.document = {
   get title() { return title; },
-  querySelector: () => (label === null ? null : { getAttribute: () => label }),
+  // the logo links to the Inbox too, labeled "Gmail", and comes first: only a selector limited to the
+  // sidebar's navigation gets the Inbox link
+  querySelector: (sel) => {
+    if (!sel.includes('[role="navigation"]')) return { getAttribute: () => "Gmail" };
+    return label === null ? null : { getAttribute: () => label };
+  },
 };
 // Node has a navigator of its own, so define over it
 Object.defineProperty(globalThis, "navigator", {

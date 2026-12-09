@@ -1,11 +1,12 @@
 // Woo Gmail Badge: Gmail doesn't badge its Dock icon when installed as an app, so this does. It reads
 // the Inbox's unread count from Gmail's sidebar (the Inbox link's label: "Inbox 3 unread" in English,
 // a number in any language) and sets the app badge to it. No permissions, no network requests.
+// Gmail's logo links to the Inbox too ("Gmail", no count) and comes first, hence the navigation.
 (() => {
   let last = -1;
 
   function inboxUnread() {
-    const link = document.querySelector('a[href$="#inbox"][aria-label]');
+    const link = document.querySelector('[role="navigation"] a[href$="#inbox"][aria-label]');
     if (link) {
       const digits = link.getAttribute("aria-label").replace(/\D/g, "");
       return digits ? parseInt(digits, 10) : 0;
