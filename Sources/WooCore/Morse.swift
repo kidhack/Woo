@@ -1,16 +1,14 @@
-// An easter egg: click the logo in Settings and the bar spells "MADE BY KIDHACK" in Morse code, one
-// letter at a time across the middle eight LEDs. Every letter has at most four symbols, so the eight
-// LEDs are four two-LED slots: a dash lights both LEDs of its slot, a dot the left one. Each slot has its
-// own color, so two dashes side by side still read as two. A word break ("/") lights the middle four in
-// white. The bar goes dark for a moment before each letter.
+// An easter egg: click the logo in Settings and the bar spells "MADE BY KIDHACK" in Morse code, white on
+// black, one letter at a time, centered: a dash is two LEDs, a dot one, with a dark LED between symbols.
+// A letter has at most four symbols, so the widest (J, Q, Y: three dashes and a dot) fills the bar's ten
+// LEDs exactly. A word break ("/") lights the middle four, a run no letter has. The bar goes dark for a
+// moment before each letter.
 import Foundation
 
 public enum Morse {
   public static let message = "-- .- -.. . / -... -.-- / -.- .. -.. .... .- -.-. -.-"
   /// How long each letter (or word break) shows, and the dark moment before it.
   public static let letterSeconds = 0.7, gapSeconds = 0.25
-  /// One color per symbol slot, left to right: red, amber, green, blue.
-  static let slotColors = [RGB(255, 40, 40), RGB(255, 170, 0), RGB(40, 210, 90), RGB(40, 120, 255)]
   static let white = RGB(255, 255, 255)
 
   /// Letters ("--", ".-") and word breaks ("/").
@@ -30,13 +28,14 @@ public enum Morse {
   public static func pixels(for token: String) -> Pixels {
     var px = Pixels(repeating: nil, count: Lightbar.ledCount)
     if token == "/" { for i in 3...6 { px[i] = white }; return px }
-    let symbols = Array(token.prefix(slotColors.count))
-    var at = 5 - symbols.count   // centered on the middle eight (LEDs 1 to 8), two LEDs per symbol
-    for (k, s) in symbols.enumerated() {
-      px[at] = slotColors[k]
-      if s == "-" { px[at + 1] = slotColors[k] }
-      at += 2
+    // each symbol's LEDs, with one dark LED between symbols
+    var lit: [Bool] = []
+    for (k, sym) in token.enumerated() {
+      if k > 0 { lit.append(false) }
+      lit += sym == "-" ? [true, true] : [true]
     }
+    let start = max(0, (Lightbar.ledCount - lit.count) / 2)
+    for (k, on) in lit.enumerated() where on && start + k < Lightbar.ledCount { px[start + k] = white }
     return px
   }
 }
