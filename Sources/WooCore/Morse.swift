@@ -1,5 +1,5 @@
 // An easter egg: click the logo in Settings and the bar spells "MADE BY KIDHACK" in Morse code, white on
-// black (the keyboard's own effect doesn't show through), one letter at a time, centered: a dash is two LEDs, a dot one, with a dark LED between symbols.
+// black (the keyboard's own effect doesn't show through), one letter at a time, starting at the left end: a dash is two LEDs, a dot one, with a dark LED between symbols.
 // A letter has at most four symbols, so the widest (J, Q, Y: three dashes and a dot) fills the bar's ten
 // LEDs exactly. A word break ("/") lights the middle four, a run no letter has. The bar goes dark for a
 // moment before each letter.
@@ -34,8 +34,7 @@ public enum Morse {
       if k > 0 { lit.append(false) }
       lit += sym == "-" ? [true, true] : [true]
     }
-    let start = max(0, (Lightbar.ledCount - lit.count) / 2)
-    for (k, on) in lit.enumerated() where on && start + k < Lightbar.ledCount { px[start + k] = white }
+    for (k, on) in lit.enumerated() where on && k < Lightbar.ledCount { px[k] = white }   // from the left end
     return px
   }
 }
