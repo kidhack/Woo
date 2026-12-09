@@ -5,45 +5,67 @@
   </picture>
 </h1>
 
-**Your keyboard's light bar, finally telling you something useful.**
+<img align="right" src="docs/images/photos.png" alt="Three photos of the light bar on a Wooting 80HE+. Top: blue at both ends through cyan to green in the middle. Middle: cyan on the left, pink on the right, and the keyboard's own blue glow between them. Bottom: yellow on the left blending into green on the right." width="338">
 
-Woo is a tiny macOS menu bar app that turns the light bar on a Wooting 80HE+ into an attention
-light you can read without looking away from your work.
+**Woo is a small macOS menu bar app that adds functionality to the Wooting 80HE+ keyboard light indicator.**
 
-<img src="docs/images/lightbar.jpg" alt="The light bar on a Wooting 80HE+: one cyan LED on the left, four pink LEDs on the right, and the keyboard's own blue glow between them" width="100%">
+<br clear="right">
 
-<sup>A Claude session finished (cyan, left) and four Slack messages are waiting (pink, right).</sup>
+## Features
 
-## At a glance
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/features-dark.png">
+  <img align="right" src="docs/images/features.png" alt="Five example light bars, each with a caption: Surface app notifications on your keyboard. Show mic, camera, and share screen device status. Reorder notifications across apps. Bring attention to your most important updates. Show kb effects behind notifications or dim on idle." width="338">
+</picture>
 
-- **Claude is waiting on you.** One LED for every session that needs your input, and another color
-  for the ones that finished while you were away.
-- **Someone's trying to reach you.** Slack, Gmail, Teams, Messages, Discord, or any app with a Dock
-  badge: one LED per unread, in that app's color.
-- **You're live.** The whole bar changes color while your mic, camera or screen share is on.
-- **Your meeting started.** A gentle pulse when a Zoom call begins and you haven't joined.
+- **Notifications.** App notifications show as colored dots.
+- **Device Status.** Show when your mic, camera, or screen share is live.
+- **Customize.** Set key dim on idle, show effects, and more settings.
+- **Events.** Pulses when a calendar event starts.
+- **Claude.** Shows chat session unread or "needs attention" status.
 
-## Made to stay out of your way
+<br clear="right">
 
-- **Private.** No permissions and no peeking: Woo knows *that* your mic is on, never what it hears.
-- **Calm.** Nothing blinks or flashes for ordinary notifications.
-- **Yours.** Pick the apps, their colors and which side of the bar each one fills.
-- **Leaves no trace.** Nothing is saved to the keyboard. Quit Woo and your own light bar is back.
+## Chill AF
+
+<img align="right" src="docs/images/menu.png" alt="Woo's menu: a row for each app with a dot in its color, then Settings, Pause and Quit Woo" width="212">
+
+- **Private.** No permissions needed — Woo reads system status, not content.
+- **Calm.** Transitions are smooth and chill.
+- **Yours.** Pick the apps, colors, and set the order.
+- **Local.** Woo saves nothing to the keyboard — just quit Woo to restore.
+
+<br clear="right">
+
+## Woo ♥︎ Wootility
+
+<img align="right" src="docs/images/wootility.png" alt="Wootility's keyboard view, with the light bar showing the same green, purple and red as the keyboard" width="169">
+
+Woo runs next to Wootility. Keep using Wootility for keys, profiles, effects, etc — its keyboard view even
+shows the current Woo status!
+
+*Making changes to the Light Indicator in Wootility will require you to restart Woo.*
+
+<br clear="right">
 
 ## Get Woo
 
 **[Download the latest release](https://github.com/kidhack/Woo/releases/latest)**, unzip it, move
-`Woo.app` to your Applications folder and open it. Woo keeps itself up to date from there.
+`Woo.app` to your Applications folder and open it. Woo updates itself after that.
 
-You need a Wooting 80HE+ and macOS 14 or later on Apple silicon.
+**Requirements:**
+- Wooting 80HE+
+- macOS 14 or newer w/ Apple silicon
+- Apps must be installed and have ability to show Dock notification badges (does not need to be turned on)
 
 ## Learn more
 
-- [Using Woo](docs/guide.md): everything it shows and every setting
-- [Privacy](docs/privacy.md): what Woo reads, and the little it sends
-- [Contributing](CONTRIBUTING.md): build it yourself, add an app, how it talks to the keyboard
+- [Using Woo](docs/guide.md): what lights up and every setting
+- [Privacy](docs/privacy.md): what Woo reads and what Woo sends
+- [Contributing](CONTRIBUTING.md): Want to add to Woo?
 
-> Woo is a fan project, not made by or affiliated with Wooting. It talks to the keyboard with a
-> reverse-engineered protocol. It's built and tested on an 80HE+; use it at your own risk.
+<br clear="right">
+
+> Woo is a fan project and isn't made by or affiliated with Wooting.
 
 [MIT License](LICENSE)
