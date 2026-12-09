@@ -123,11 +123,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     action("Quit Woo", #selector(quit), key: "q")
   }
 
-  /// What's on the bar right now, as small colored dots: statuses, then notifications left to right.
+  /// Statuses that have the bar, then every app that's turned on, with dots: filled when lit, outlined when not.
   private func addNotificationRows(to menu: NSMenu, now: Date) {
     let rows = engine.menuRows(now: now)
-    if rows.isEmpty { let i = NSMenuItem(title: "Nothing waiting", action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i); return }
-    let all = rows.statuses + rows.onBar
+    if rows.isEmpty { let i = NSMenuItem(title: "No apps turned on", action: nil, keyEquivalent: ""); i.isEnabled = false; menu.addItem(i); return }
+    let all = rows.statuses + rows.apps
     let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
     for r in all {
       let i = NSMenuItem(title: r.name, action: #selector(openRow(_:)), keyEquivalent: "")

@@ -789,13 +789,14 @@ enum SettingsSnapshot {
 
   /// The top of the menu with sample rows, drawn like a dark menu, at 3x (menu.png).
   static func menuPreview(_ dir: String) {
-    let mic = MenuRow(id: nil, name: "Microphone", dots: [RGB(255, 200, 0)])
-    let onBar = [
-      MenuRow(id: "claude", name: "Claude", dots: [RGB(255, 106, 0), RGB(0, 200, 255)]),
-      MenuRow(id: "a", name: "Linear", dots: [RGB(94, 106, 210)]),
-      MenuRow(id: "b", name: "Slack", dots: [RGB(224, 30, 90)]),
+    let mic = MenuRow(id: nil, name: "Microphone", dots: [MenuDot(color: RGB(255, 200, 0))])
+    // Claude needs input but nothing's complete; Linear has nothing waiting
+    let apps = [
+      MenuRow(id: "claude", name: "Claude", dots: [MenuDot(color: RGB(255, 106, 0)), MenuDot(color: RGB(0, 200, 255), lit: false)]),
+      MenuRow(id: "a", name: "Linear", dots: [MenuDot(color: RGB(94, 106, 210), lit: false)]),
+      MenuRow(id: "b", name: "Slack", dots: [MenuDot(color: RGB(224, 30, 90))]),
     ]
-    let all = [mic] + onBar
+    let all = [mic] + apps
     let w = all.map { MenuDots.width($0.dots) }.max() ?? 0
     enum Line { case row(MenuRow), separator, plain(String) }
     let lines: [Line] = all.map { .row($0) } + [.separator, .plain("Settings…"), .plain("Pause"), .plain("Quit Woo")]
