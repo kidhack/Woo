@@ -26,6 +26,8 @@ final class Engine {
   private var timer: Timer?, animation: Timer?
   private var testSteps: [(name: String, bar: Composition)] = []
   private var testStart: Date?
+  /// When the logo was clicked: the bar spells `Morse.message` until it's over.
+  private var morseStart: Date?
   static let testStepSeconds = 1.5
   private var warnedLayers = false
   private var showingReset = false
@@ -93,6 +95,11 @@ final class Engine {
     return i < testSteps.count ? (i, testSteps.count, testSteps[i].name) : nil
   }
   func repaint() { render(force: true) }
+  /// The easter egg: spell `Morse.message` on the bar (even while paused), then go back to normal.
+  func playMorse() {
+    morseStart = Date(); Log.write("easter egg: Morse code on the bar")
+    render(force: true)
+  }
 
   // ---------- loop ----------
   private func tick() {
@@ -121,6 +128,7 @@ final class Engine {
 
   /// Compose the bar from every source: status takes the whole bar, otherwise notifications by priority.
   func compose(now: Date = Date()) -> Composition {
+    if let s = morseStart, let px = Morse.frame(now.timeIntervalSince(s)) { return Composition(pixels: px) }
     if let step = testStep(now) { return testSteps[step.index].bar }
     // a new notification during a status pushes the status out for a moment, then it pushes back in
     let ls = lanes(), statuses = statuses(), shown = statuses.isEmpty ? 0 : peek.amount(now)
@@ -157,7 +165,8 @@ final class Engine {
 
   private func render(force: Bool = false) {
     let now = Date()
-    if paused {
+    if let s = morseStart, Morse.frame(now.timeIntervalSince(s)) == nil { morseStart = nil; Log.write("easter egg over") }
+    if paused && morseStart == nil {
       if !showingReset || force { resetBar(); showingReset = true; pixels = Pixels(repeating: nil, count: Lightbar.ledCount); onChange?() }
       setAnimating(false)
       return
@@ -167,7 +176,9 @@ final class Engine {
     let (layers, _, truncated) = runsToLayers(px)
     if truncated && !warnedLayers { warnedLayers = true; Log.write("more than \(maxBarLayers) color runs; the lowest ones are dropped") }
     let brightness = max(0, min(255, config.brightness))
-    let body = ledBarProfile(layers: layers, inheritGlobal: config.globalEffect, brightness: brightness)
+    // the keyboard's own effect shows through unlit LEDs, if turned on; the easter egg is on black
+    let inherit = config.globalEffect && morseStart == nil
+    let body = ledBarProfile(layers: layers, inheritGlobal: inherit, brightness: brightness)
     let sig = [UInt8(truncatingIfNeeded: slot ?? 255)] + body
     if !force && sig == lastSignature && px == pixels { setAnimating(animating(now)); return }
     let pixelsChanged = px != pixels
@@ -175,7 +186,7 @@ final class Engine {
     if let bar = connect() {
       do {
         if slot == nil { slot = try bar.activeSlot() }
-        try bar.upload(slot: slot!, layers: layers, inheritGlobal: config.globalEffect, brightness: brightness)
+        try bar.upload(slot: slot!, layers: layers, inheritGlobal: inherit, brightness: brightness)
         lastSignature = [UInt8(truncatingIfNeeded: slot!)] + body
       } catch {
         Log.write("keyboard: \(error)")
@@ -186,7 +197,7 @@ final class Engine {
     if pixelsChanged { onChange?() }
   }
 
-  private func animating(_ now: Date) -> Bool { peek.sliding(now) || sources.contains { $0.animating(now: now) } }
+  private func animating(_ now: Date) -> Bool { morseStart != nil || peek.sliding(now) || sources.contains { $0.animating(now: now) } }
 
   private func setAnimating(_ on: Bool) {
     if on && animation == nil {

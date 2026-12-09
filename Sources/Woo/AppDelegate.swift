@@ -76,6 +76,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if store.feedURL.isEmpty && UserDefaults.standard.data(forKey: Store.defaultsKey) == nil { showSettings() }   // first run
   }
 
+  /// Opening Woo again while it's running (from Finder, Spotlight or `open`) shows Settings.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    showSettings(); return true
+  }
+
   func applicationWillTerminate(_ note: Notification) {
     Log.write("quitting; giving the bar back to the keyboard")
     engine.stop()

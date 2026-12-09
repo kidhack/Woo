@@ -501,3 +501,28 @@ func allocation(counts: [Int], expected: [Int]) {
   let c = Rainbow.frame(reach: 5, phase: 100, outward: false).pixels, d = Rainbow.frame(reach: 5, phase: 100 + Rainbow.ringStep, outward: false).pixels
   #expect(d[3] == c[2])
 }
+
+@Test func morseSpellsTheMessageInWhite() {
+  // "MADE BY KIDHACK"
+  let letters: [String: String] = ["--": "M", ".-": "A", "-..": "D", ".": "E", "-...": "B", "-.--": "Y", "-.-": "K", "..": "I", "....": "H", "-.-.": "C"]
+  #expect(Morse.tokens.map { $0 == "/" ? " " : letters[$0]! }.joined() == "MADE BY KIDHACK")
+  let w = RGB(255, 255, 255)
+  // M: two dashes with a dark LED between, from the left end
+  #expect(Morse.pixels(for: "--") == [w, w, nil, w, w, nil, nil, nil, nil, nil])
+  // Y: dash, dot, dash, dash fills all ten
+  #expect(Morse.pixels(for: "-.--") == [w, w, nil, w, nil, w, w, nil, w, w])
+  // E: one dot, at the left end
+  #expect(Morse.pixels(for: ".") == [w, nil, nil, nil, nil, nil, nil, nil, nil, nil])
+  // a word break: the middle four
+  #expect(Morse.pixels(for: "/") == [nil, nil, nil, w, w, w, w, nil, nil, nil])
+  for t in Morse.tokens {
+    let px = Morse.pixels(for: t)
+    #expect(px.allSatisfy { $0 == nil || $0 == w })                      // white on black only
+    #expect(!runsToLayers(px).truncated)                                  // within the keyboard's four runs
+    if t != "/" { #expect(runCount(px) == t.count) }                      // one run per symbol: they never touch
+  }
+  // timing: dark, then the first letter, and over after `duration`
+  #expect(Morse.frame(0)!.allSatisfy { $0 == nil })
+  #expect(Morse.frame(Morse.gapSeconds + 0.1) == Morse.pixels(for: "--"))
+  #expect(Morse.frame(Morse.duration) == nil)
+}
