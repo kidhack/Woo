@@ -158,9 +158,10 @@ build is never replaced by a release.
 
 ## Menu
 
-- **What's on the bar**: one row per app with something lit, left to right as on the bar, each with
-  a small dot in its color (Claude gets orange for sessions that need input and cyan for finished
-  ones). Active statuses come first. Click an app's row to open it. Below them, a line appears only
+- **Your apps**: one row per app that's turned on, left to right as on the bar, each with a small
+  dot in its color (Claude gets orange for sessions that need input and cyan for finished ones). A
+  filled dot is lit on the bar now; an outlined dot means nothing's waiting and shows the color the
+  app lights up in once something comes in. Active statuses come first. Click an app's row to open it. Below them, a line appears only
   when something needs attention: the keyboard isn't connected, or Claude or the calendar can't be
   read.
 - **Snooze This Meeting**: stops the pulse until the meeting ends (only shown while it pulses)
