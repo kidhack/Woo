@@ -26,13 +26,14 @@ struct WooLogoShape: Shape {
     "M641.4 464L561 172H631.8L677.8 352L728.2 172H795L845.4 352.4L891.4 172H961.4L879.8 464H812.6L761.4 280L711 464H641.4Z",
   ]
 
-  /// The whole mark in SVG coordinates, cropped to the drawing (the SVG has a wide white margin).
+  /// The whole mark in SVG coordinates.
   static let path: Path = {
     var p = Path()
     for d in paths { p.addPath(parse(d)) }
     return p
   }()
-  static let bounds = path.boundingRect
+  /// The SVG's viewBox, margins included: the logo keeps the padding it was drawn with.
+  static let bounds = CGRect(x: 0, y: 0, width: 1554, height: 640)
 
   func path(in rect: CGRect) -> Path {
     let b = Self.bounds, scale = min(rect.width / b.width, rect.height / b.height)
