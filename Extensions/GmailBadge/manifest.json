@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Woo Gmail Badge",
+  "version": "1.0",
+  "description": "Puts Gmail's Inbox unread count on the Gmail app's Dock icon, so Woo can light it on the keyboard. Reads only that count; sends nothing anywhere.",
+  "icons": { "128": "icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["badge.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}

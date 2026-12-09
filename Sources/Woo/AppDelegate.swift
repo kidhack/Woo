@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     statusItem.menu = menu
     _ = store
     ClaudeHooks.repairIfMoved()
+    GmailExtension.refreshIfCopied()
     Updates.shared.start()
     engine.onChange = { [weak self] in self?.updateIcon() }
     engine.start()

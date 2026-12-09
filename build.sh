@@ -48,6 +48,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN" "$APP/Contents/MacOS/Woo"
 cp "$(dirname "$BIN")/WooHook" "$APP/Contents/MacOS/woo-hook"
+# the Gmail badge extension, which Settings copies out for the browser to load
+cp -R Extensions/GmailBadge "$APP/Contents/Resources/Woo Gmail Badge"
 # Sparkle, without its XPC services: they are only for sandboxed apps
 ditto "$(dirname "$BIN")/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices" "$APP/Contents/Frameworks/Sparkle.framework/XPCServices"

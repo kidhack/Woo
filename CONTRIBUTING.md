@@ -13,6 +13,7 @@ run without a keyboard.
 git clone https://github.com/kidhack/Woo.git
 cd Woo
 swift test                 # run the tests
+node Tests/Extensions/gmail-badge.test.js   # the Gmail badge extension's test (needs Node)
 sh build.sh                # build ./build/Woo.app
 sh build.sh --install      # build, copy to /Applications and open it
 ```
@@ -40,8 +41,9 @@ lists the debugging tools built into the app (`--status`, `--probe`, and so on).
 ## Making a change
 
 1. Fork the repo and create a branch.
-2. Make your change, and add or update tests in `Tests/WooCoreTests` when you change behavior.
-3. Run `swift test` and make sure everything passes.
+2. Make your change, and add or update tests in `Tests/WooCoreTests` when you change behavior
+   (`Tests/Extensions` for the Gmail badge extension).
+3. Run `swift test` (and the extension's test, if you changed it) and make sure everything passes.
 4. Open a pull request that says what you changed, why, and how you tested it (with or without a
    keyboard, and which model).
 

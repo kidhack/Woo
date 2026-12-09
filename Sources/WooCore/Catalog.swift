@@ -12,6 +12,8 @@ public enum Catalog {
     .init(id: "com.microsoft.teams2", name: "Microsoft Teams", color: "6264ff"),
     .init(id: "com.microsoft.Outlook", name: "Microsoft Outlook", color: "0078d4"),
     .init(id: "com.apple.mail", name: "Mail", color: "1e90ff"),
+    // Gmail installed from Chrome (Install page as app): its badge needs Woo's extension
+    .init(id: "com.google.Chrome.app.fmgjjmmmlfnkbppncabfkddbjimcfncm", name: "Gmail", color: "ea4335"),
     .init(id: "com.apple.MobileSMS", name: "Messages", color: "30d158"),
     .init(id: "net.whatsapp.WhatsApp", name: "WhatsApp", color: "25d366"),
     .init(id: "com.hnc.Discord", name: "Discord", color: "5865f2"),
