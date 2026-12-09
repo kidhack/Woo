@@ -26,7 +26,7 @@ struct SettingsView: View {
   var body: some View {
     HStack(spacing: 0) {
       VStack(spacing: 14) {
-        WooLogo().frame(width: Self.sidebarWidth * 0.8)
+        WooLogo().frame(width: Self.sidebarWidth * 0.64)   // 80% of 80%
           .contentShape(Rectangle())
           .onTapGesture { engine.playMorse() }   // shh
         sidebar
