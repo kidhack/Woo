@@ -27,6 +27,8 @@ struct SettingsView: View {
     HStack(spacing: 0) {
       VStack(spacing: 14) {
         WooLogo().frame(width: Self.sidebarWidth * 0.8)
+          .contentShape(Rectangle())
+          .onTapGesture { engine.playMorse() }   // shh
         sidebar
           .listStyle(.sidebar)
           .scrollContentBackground(.hidden)

@@ -90,6 +90,10 @@ public struct Composition: Equatable {
   public var allocation: [String: Int]
   /// Lanes with something to show that were left off: status had the bar, or there were no colors left.
   public var hidden: [String]
+
+  public init(pixels: Pixels, allocation: [String: Int] = [:], hidden: [String] = []) {
+    self.pixels = pixels; self.allocation = allocation; self.hidden = hidden
+  }
 }
 
 /// The bar for `statuses` (whole bar, split evenly, first on the left, blended where they meet) or else `lanes` in priority order,
