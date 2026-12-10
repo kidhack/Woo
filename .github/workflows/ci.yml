@@ -1,0 +1,34 @@
+# Builds Woo and runs its tests on every pull request and on every push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The job only reads the code.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show the toolchain
+        run: swift --version && xcodebuild -version
+      - name: Run the tests
+        run: swift test
+      - name: Test the Gmail badge extension
+        run: node Tests/Extensions/gmail-badge.test.js
+      - name: Build Woo.app
+        run: sh build.sh
