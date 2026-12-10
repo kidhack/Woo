@@ -1,10 +1,12 @@
 # Builds Woo and runs its tests on every pull request and on every push to main.
+# Actions is limited to GitHub's own actions in the repo's settings.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:   # run it by hand from the Actions tab
 
 # The job only reads the code.
 permissions:
