@@ -47,6 +47,9 @@ lists the debugging tools built into the app (`--status`, `--probe`, and so on).
 3. Run `swift test` (and the extension's test, if you changed it) and make sure everything passes.
 4. Open a pull request that says what you changed, why, and how you tested it (with or without a
    keyboard, and which model).
+   CI runs the tests and builds `Woo.app` on every pull request.
+
+Found a security problem? Report it privately: see [SECURITY.md](SECURITY.md).
 
 Small, focused pull requests get reviewed fastest. For anything big, like a new source or a change
 to how the bar is laid out, open an issue first so we can talk it through.
