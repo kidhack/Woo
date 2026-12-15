@@ -41,7 +41,7 @@ public final class Lightbar {
   private let inputSize: Int
   private var pending: [[UInt8]] = []
   private var featureID: UInt8?   // 0 on macOS for the 80HE+, probed on the first command
-  private var closed = false
+  private var opened = false, closed = false
 
   /// Whether a device exposes the control collection (usage page 0xFF55, usage 1).
   private static func isControl(_ d: IOHIDDevice) -> Bool {
@@ -57,13 +57,18 @@ public final class Lightbar {
     return try Lightbar(device: dev)
   }
 
-  private init(device: IOHIDDevice) throws {
+  /// `openDevice` is IOKit's open; the tests pass one that fails.
+  init(device: IOHIDDevice, openDevice: (IOHIDDevice) -> IOReturn = { IOHIDDeviceOpen($0, IOOptionBits(kIOHIDOptionsTypeNone)) }) throws {
     self.device = device
     product = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? "Wooting"
     inputSize = max(64, IOHIDDeviceGetProperty(device, kIOHIDMaxInputReportSizeKey as CFString) as? Int ?? 64)
     inputBuffer = .allocate(capacity: inputSize)
-    let r = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
-    guard r == kIOReturnSuccess else { inputBuffer.deallocate(); throw LightbarError.openFailed(r) }
+    let r = openDevice(device)
+    // Every stored property is set by now, so Swift runs deinit when this throws, and close() frees the
+    // buffer. Freeing it here as well was a double free, which crashed Woo whenever the keyboard was
+    // listed but not ready to open (as it is for a moment after a wake).
+    guard r == kIOReturnSuccess else { throw LightbarError.openFailed(r) }
+    opened = true
     let ctx = Unmanaged.passUnretained(self).toOpaque()
     IOHIDDeviceRegisterInputReportCallback(device, inputBuffer, inputSize, { ctx, _, _, _, _, report, length in
       guard let ctx else { return }
@@ -78,9 +83,11 @@ public final class Lightbar {
   public func close() {
     guard !closed else { return }
     closed = true
-    IOHIDDeviceRegisterInputReportCallback(device, inputBuffer, inputSize, nil, nil)
-    IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetCurrent(), Self.runLoopMode)
-    IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone))
+    if opened {   // a device that never opened has no callback, run loop source or open to undo
+      IOHIDDeviceRegisterInputReportCallback(device, inputBuffer, inputSize, nil, nil)
+      IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetCurrent(), Self.runLoopMode)
+      IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone))
+    }
     inputBuffer.deallocate()
   }
   deinit { close() }

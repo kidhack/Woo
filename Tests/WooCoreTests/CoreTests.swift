@@ -1,4 +1,5 @@
 import Foundation
+import IOKit.hid
 import Testing
 @testable import WooCore
 
@@ -525,4 +526,13 @@ func allocation(counts: [Int], expected: [Int]) {
   #expect(Morse.frame(0)!.allSatisfy { $0 == nil })
   #expect(Morse.frame(Morse.gapSeconds + 0.1) == Morse.pixels(for: "--"))
   #expect(Morse.frame(Morse.duration) == nil)
+}
+
+// A keyboard that is listed but can't be opened yet (it is still coming back after a wake) used to crash
+// Woo: the failed init freed its report buffer, and then deinit freed it again.
+@Test func aKeyboardThatWontOpenThrowsInsteadOfCrashing() {
+  let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
+  IOHIDManagerSetDeviceMatching(manager, nil)   // any HID device will do: the open itself is replaced
+  guard let device = (IOHIDManagerCopyDevices(manager) as? Set<IOHIDDevice>)?.first else { return }   // a machine with no HID devices
+  #expect(throws: LightbarError.self) { try Lightbar(device: device, openDevice: { _ in kIOReturnNotReady }) }
 }
