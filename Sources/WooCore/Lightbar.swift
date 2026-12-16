@@ -28,15 +28,19 @@ public final class Lightbar {
   }
   static let statusOK: UInt8 = 0x88
   private static let runLoopMode = "WooHID" as CFString
-  private static let manager: IOHIDManager = {
+  /// A new manager for every look. A manager that isn't scheduled on a run loop never hears about keyboards
+  /// arriving or leaving, so one kept from launch only ever lists what was plugged in at that moment: a
+  /// keyboard attached later was never found, and one that had left was still listed (and failed to open).
+  private static func makeManager() -> IOHIDManager {
     let m = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
     IOHIDManagerSetDeviceMatching(m, [kIOHIDVendorIDKey: vendorID] as CFDictionary)
     return m
-  }()
+  }
 
   public let product: String
   public var log: (String) -> Void = { _ in }
   private let device: IOHIDDevice
+  private let manager: IOHIDManager?   // the manager that listed `device`, kept for as long as the device is in use
   private let inputBuffer: UnsafeMutablePointer<UInt8>
   private let inputSize: Int
   private var pending: [[UInt8]] = []
@@ -52,14 +56,17 @@ public final class Lightbar {
   }
 
   public static func open() throws -> Lightbar {
+    let manager = makeManager()
     guard let set = IOHIDManagerCopyDevices(manager) as? Set<IOHIDDevice>,
           let dev = set.first(where: isControl) else { throw LightbarError.notFound }
-    return try Lightbar(device: dev)
+    return try Lightbar(device: dev, manager: manager)
   }
 
   /// `openDevice` is IOKit's open; the tests pass one that fails.
-  init(device: IOHIDDevice, openDevice: (IOHIDDevice) -> IOReturn = { IOHIDDeviceOpen($0, IOOptionBits(kIOHIDOptionsTypeNone)) }) throws {
+  init(device: IOHIDDevice, manager: IOHIDManager? = nil,
+       openDevice: (IOHIDDevice) -> IOReturn = { IOHIDDeviceOpen($0, IOOptionBits(kIOHIDOptionsTypeNone)) }) throws {
     self.device = device
+    self.manager = manager
     product = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? "Wooting"
     inputSize = max(64, IOHIDDeviceGetProperty(device, kIOHIDMaxInputReportSizeKey as CFString) as? Int ?? 64)
     inputBuffer = .allocate(capacity: inputSize)
