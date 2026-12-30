@@ -76,6 +76,15 @@ func allocation(counts: [Int], expected: [Int]) {
 
 @Test func dockBadge() {
   #expect(BadgeSource.parseBadge(#""StatusLabel"=[ "label"="12" ]"#) == "12")
+  // macOS 27 with -long: a badge, then no badge
+  let badge = "\"LSASN\"=ASN:0x0-0x3c03c:\n\"StatusLabel\"={ \"label\"=\"13\" }\n"
+  #expect(BadgeSource.answersStatusLabel(badge) && BadgeSource.parseBadge(badge) == "13")
+  let noBadge = "\"LSASN\"=ASN:0x0-0x4b04b:\n"
+  #expect(BadgeSource.answersStatusLabel(noBadge) && BadgeSource.parseBadge(noBadge) == nil)
+  // macOS 27 without -long: a summary of the app, which is not an answer
+  let summary = "[ NULL ]  ASN:0x0-0x3c03c: \n    bundleID=[ NULL ] \n    bundle path=[ NULL ] \n"
+  #expect(!BadgeSource.answersStatusLabel(summary) && BadgeSource.parseBadge(summary) == nil)
+  #expect(!BadgeSource.answersStatusLabel(""))
   #expect(BadgeSource.count("12") == .number(12))
   #expect(BadgeSource.count("•") == .dot)
   #expect(BadgeSource.count("") == BadgeSource.Count.none)

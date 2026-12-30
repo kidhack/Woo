@@ -18,7 +18,18 @@ public final class BadgeSource: AttentionSource {
 
   public static func dockBadge(_ bundleID: String) -> String? {
     guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else { return nil }
+    // macOS 27 answers `-only StatusLabel` with a summary of the app that has no badge in it, unless
+    // `-long` is given: then it prints the app's LSASN line, and a StatusLabel line when there's a badge.
+    // Earlier versions printed the StatusLabel line without `-long`. Ask with it, and ask the earlier way
+    // if the answer has neither line.
+    let long = runCommand("/usr/bin/lsappinfo", ["info", "-only", "StatusLabel", "-long", bundleID]) ?? ""
+    if answersStatusLabel(long) { return parseBadge(long) }
     return runCommand("/usr/bin/lsappinfo", ["info", "-only", "StatusLabel", bundleID]).flatMap(parseBadge)
+  }
+
+  /// Whether `lsappinfo` printed the keys it was asked for, and not a summary of the app or nothing.
+  public static func answersStatusLabel(_ lsappinfo: String) -> Bool {
+    lsappinfo.contains("\"LSASN\"=") || lsappinfo.contains("\"StatusLabel\"=")
   }
 
   public static func parseBadge(_ lsappinfo: String) -> String? {
