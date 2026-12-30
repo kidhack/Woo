@@ -49,7 +49,7 @@ No permissions are needed for any of these.
   marker from an earlier turn is ignored. It takes about 10 ms per call and logs to
   `~/Library/Logs/Woo-hook.log`. Turning the setting off removes the hook from
   `~/.claude/settings.json` (Woo keeps a copy of the file before each change as `settings.json.bak-woo`).
-- **Slack and other apps**: the Dock badge, `lsappinfo info -only StatusLabel <bundle id>`, every
+- **Slack and other apps**: the Dock badge, `lsappinfo info -only StatusLabel -long <bundle id>`, every
   2 seconds while the app is running. Woo knows the bundle IDs and colors of common work apps
   (Teams, Outlook, Mail, Gmail from Chrome, Messages, WhatsApp, Discord, Telegram, Signal, Zoom,
   Notion, Linear, Figma, Asana, ChatGPT, Superhuman; `Catalog.swift`), and **Add App…** also lists
